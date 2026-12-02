@@ -934,7 +934,7 @@ const GoldenBellGame: React.FC = () => {
                       <div
                         key={qNum}
                         title={isMilestone ? `Mốc quan trọng: Câu ${qNum}` : `Câu ${qNum}`}
-                        className={`h-7 rounded-lg border text-[11px] font-extrabold flex items-center justify-center tabular-nums transition-all ${cellClass}`}
+                        className={`min-h-[2rem] rounded-lg border text-[11px] font-extrabold flex items-center justify-center tabular-nums transition-all ${cellClass}`}
                       >
                         {isMilestone && status === 'pending' && !isCurrent ? (
                           <span className="flex items-center gap-0.5">

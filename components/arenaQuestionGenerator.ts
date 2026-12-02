@@ -18,7 +18,7 @@ export type GameType =
   | 'percentage_game'
   | 'stats_game';
 
-export type ArenaDifficulty = 'Cơ bản' | 'Thông hiểu' | 'Vận dụng';
+export type ArenaDifficulty = 'Nhận biết' | 'Thông hiểu' | 'Vận dụng';
 
 export interface ArenaQuestion {
   index: number; // 0..9
@@ -54,7 +54,7 @@ const buildQuestion = (
   diagram: ArenaDiagramSpec
 ): ArenaQuestion => {
   const difficulty: ArenaDifficulty =
-    index < 3 ? 'Cơ bản' : index < 7 ? 'Thông hiểu' : 'Vận dụng';
+    index < 4 ? 'Nhận biết' : index < 7 ? 'Thông hiểu' : 'Vận dụng';
 
   const cleanCorrect = Math.round(correctVal * 10000) / 10000;
   const uniqueWrongs: number[] = [];
@@ -102,7 +102,7 @@ const generateTriAreaSet = (): ArenaQuestion[] => {
     { b: 18, h: 11, u: 'dm', u2: 'dm²' },
     { b: 20, h: 13, u: 'm', u2: 'm²' },
     { b: 14, h: 10, u: 'cm', u2: 'cm²' }
-  ]).slice(0, 3);
+  ]).slice(0, 4);
 
   const midDec = shuffle([
     { b: 24.5, h: 12, u: 'cm', u2: 'cm²' },
@@ -152,7 +152,7 @@ const generateTriAreaSet = (): ArenaQuestion[] => {
       targetUnitName: 'xăng-ti-mét vuông',
       u2: 'cm²'
     }
-  ]).slice(0, 2);
+  ]).slice(0, 1);
 
   const invHeight = pick([
     { area: 216, b: 24, h: 18, u: 'cm', u2: 'cm²' },
@@ -191,7 +191,7 @@ const generateTriAreaSet = (): ArenaQuestion[] => {
     ...midDec.map((item, i) => {
       const ans = (item.b * item.h) / 2;
       return buildQuestion(
-        3 + i,
+        4 + i,
         `Một tấm biển quảng cáo hình tam giác có độ dài đáy là ${formatNum(item.b)} ${item.u} và chiều cao là ${formatNum(item.h)} ${item.u}. Tính diện tích tấm biển quảng cáo đó.`,
         ans,
         [item.b * item.h, ans + 15, ans - 12],
@@ -206,7 +206,7 @@ const generateTriAreaSet = (): ArenaQuestion[] => {
     ...midConv.map((item, i) => {
       const ans = (item.bNum * item.hNum) / 2;
       return buildQuestion(
-        5 + i,
+        6 + i,
         `Một hình tam giác có độ dài đáy là ${item.bText} và chiều cao là ${item.hText}. Tính diện tích hình tam giác đó theo đơn vị ${item.targetUnitName}.`,
         ans,
         [item.bNum * item.hNum, ans / 10, ans + 20],
@@ -270,7 +270,7 @@ const generateTrapAreaSet = (): ArenaQuestion[] => {
     { b1: 25, b2: 15, h: 12, u: 'dm', u2: 'dm²' },
     { b1: 18, b2: 12, h: 9, u: 'm', u2: 'm²' },
     { b1: 20, b2: 12, h: 11, u: 'cm', u2: 'cm²' }
-  ]).slice(0, 3);
+  ]).slice(0, 4);
 
   const midDec = shuffle([
     { b1: 36.5, b2: 23.5, h: 18, u: 'cm', u2: 'cm²' },
@@ -320,7 +320,7 @@ const generateTrapAreaSet = (): ArenaQuestion[] => {
       targetUnitName: 'xăng-ti-mét vuông',
       u2: 'cm²'
     }
-  ]).slice(0, 2);
+  ]).slice(0, 1);
 
   const invHeight = pick([
     { area: 360, b1: 28, b2: 17, h: 16, u: 'cm', u2: 'cm²' },
@@ -360,7 +360,7 @@ const generateTrapAreaSet = (): ArenaQuestion[] => {
     ...midDec.map((item, i) => {
       const ans = ((item.b1 + item.b2) * item.h) / 2;
       return buildQuestion(
-        3 + i,
+        4 + i,
         `Một mảnh vườn hình thang có đáy lớn là ${formatNum(item.b1)} ${item.u}, đáy bé là ${formatNum(item.b2)} ${item.u} và chiều cao là ${formatNum(item.h)} ${item.u}. Tính diện tích mảnh vườn đó.`,
         ans,
         [(item.b1 + item.b2) * item.h, ans + 30, ans - 25],
@@ -376,7 +376,7 @@ const generateTrapAreaSet = (): ArenaQuestion[] => {
     ...midConv.map((item, i) => {
       const ans = ((item.b1Num + item.b2Num) * item.hNum) / 2;
       return buildQuestion(
-        5 + i,
+        6 + i,
         `Tính diện tích hình thang có đáy lớn là ${item.b1Text}, đáy bé là ${item.b2Text} và chiều cao là ${item.hText} theo đơn vị ${item.targetUnitName}.`,
         ans,
         [(item.b1Num + item.b2Num) * item.hNum, ans / 10, ans + 45],
@@ -453,6 +453,11 @@ const generateCircleSet = (): ArenaQuestion[] => {
     { d: 14, ans: 43.96, u: 'dm' },
     { d: 20, ans: 62.8, u: 'm' }
   ]);
+  const q3b = pick([
+    { d: 10, ans: 78.5, u: 'cm', u2: 'cm²' },
+    { d: 8, ans: 50.24, u: 'dm', u2: 'dm²' },
+    { d: 6, ans: 28.26, u: 'cm', u2: 'cm²' }
+  ]);
 
   const q4 = pick([
     { r: 4.5, ans: 28.26, u: 'cm' },
@@ -465,12 +470,22 @@ const generateCircleSet = (): ArenaQuestion[] => {
     { d: 24, ans: 452.16, u: 'cm', u2: 'cm²' }
   ]);
   const q6 = pick([
-    { rText: '0,5 m', targetName: 'xăng-ti-mét', ans: 314, u: 'cm' },
-    { rText: '1,2 m', targetName: 'đề-xi-mét', ans: 75.36, u: 'dm' }
-  ]);
-  const q7 = pick([
-    { dText: '1,6 m', targetName: 'đề-xi-mét vuông', ans: 200.96, u2: 'dm²' },
-    { dText: '1,2 m', targetName: 'đề-xi-mét vuông', ans: 113.04, u2: 'dm²' }
+    {
+      q: 'Một vòng hoa hình tròn có bán kính là 0,5 m. Tính chu vi vòng hoa đó theo đơn vị xăng-ti-mét.',
+      ans: 314,
+      wrongs: [31.4, 157, 345.4],
+      unit: 'cm',
+      mode: 'radius' as const,
+      measureLabel: 'r = 0,5 m'
+    },
+    {
+      q: 'Một tấm bảng hiệu hình tròn có đường kính là 1,6 m. Tính diện tích tấm bảng hiệu đó theo đơn vị đề-xi-mét vuông.',
+      ans: 200.96,
+      wrongs: [803.84, 20.096, 226.08],
+      unit: 'dm²',
+      mode: 'diameter' as const,
+      measureLabel: 'd = 1,6 m'
+    }
   ]);
 
   const q8 = pick([
@@ -516,6 +531,14 @@ const generateCircleSet = (): ArenaQuestion[] => {
     ),
     buildQuestion(
       3,
+      `Tính diện tích của hình tròn có đường kính là ${q3b.d} ${q3b.u}.`,
+      q3b.ans,
+      [q3b.d * q3b.d * 3.14, q3b.d * 3.14, q3b.ans + 12.56],
+      q3b.u2,
+      { kind: 'circle', mode: 'diameter', measureLabel: `d = ${q3b.d} ${q3b.u}` }
+    ),
+    buildQuestion(
+      4,
       `Một chiếc đĩa hình tròn có bán kính là ${formatNum(q4.r)} ${q4.u}. Tính chu vi của chiếc đĩa đó.`,
       q4.ans,
       [q4.r * 3.14, q4.ans + 6.28, q4.ans - 3.14],
@@ -523,7 +546,7 @@ const generateCircleSet = (): ArenaQuestion[] => {
       { kind: 'circle', mode: 'radius', measureLabel: `r = ${formatNum(q4.r)} ${q4.u}` }
     ),
     buildQuestion(
-      4,
+      5,
       `Một mặt bàn hình tròn có đường kính là ${q5.d} ${q5.u}. Tính diện tích của mặt bàn đó.`,
       q5.ans,
       [q5.d * q5.d * 3.14, q5.d * 3.14, q5.ans / 2],
@@ -531,20 +554,12 @@ const generateCircleSet = (): ArenaQuestion[] => {
       { kind: 'circle', mode: 'diameter', measureLabel: `d = ${q5.d} ${q5.u}` }
     ),
     buildQuestion(
-      5,
-      `Một vòng hoa hình tròn có bán kính là ${q6.rText}. Tính chu vi vòng hoa đó theo đơn vị ${q6.targetName}.`,
-      q6.ans,
-      [q6.ans / 10, q6.ans / 2, q6.ans + 31.4],
-      q6.u,
-      { kind: 'circle', mode: 'radius', measureLabel: `r = ${q6.rText}` }
-    ),
-    buildQuestion(
       6,
-      `Một tấm bảng hiệu hình tròn có đường kính là ${q7.dText}. Tính diện tích tấm bảng hiệu đó theo đơn vị ${q7.targetName}.`,
-      q7.ans,
-      [q7.ans * 4, q7.ans / 10, q7.ans + 25.12],
-      q7.u2,
-      { kind: 'circle', mode: 'diameter', measureLabel: `d = ${q7.dText}` }
+      q6.q,
+      q6.ans,
+      q6.wrongs,
+      q6.unit,
+      { kind: 'circle', mode: q6.mode, measureLabel: q6.measureLabel }
     ),
     buildQuestion(
       7,
@@ -596,8 +611,9 @@ const generateRectSxqSet = (): ArenaQuestion[] => {
     { l: 10, w: 6, h: 5, u: 'cm', u2: 'cm²' },
     { l: 12, w: 8, h: 6, u: 'cm', u2: 'cm²' },
     { l: 15, w: 9, h: 7, u: 'dm', u2: 'dm²' },
-    { l: 14, w: 10, h: 8, u: 'm', u2: 'm²' }
-  ]).slice(0, 3);
+    { l: 14, w: 10, h: 8, u: 'm', u2: 'm²' },
+    { l: 16, w: 10, h: 6, u: 'cm', u2: 'cm²' }
+  ]).slice(0, 4);
 
   const midDec = shuffle([
     { l: 12.5, w: 7.5, h: 8, u: 'cm', u2: 'cm²' },
@@ -637,7 +653,7 @@ const generateRectSxqSet = (): ArenaQuestion[] => {
       targetName: 'xăng-ti-mét vuông',
       u2: 'cm²'
     }
-  ]).slice(0, 2);
+  ]).slice(0, 1);
 
   const invH = pick([
     { l: 15, w: 10, h: 8, sxq: 400, u: 'cm', u2: 'cm²' },
@@ -677,7 +693,7 @@ const generateRectSxqSet = (): ArenaQuestion[] => {
     ...midDec.map((item, i) => {
       const ans = 2 * (item.l + item.w) * item.h;
       return buildQuestion(
-        3 + i,
+        4 + i,
         `Một thùng hàng hình hộp chữ nhật có chiều dài là ${formatNum(item.l)} ${item.u}, chiều rộng là ${formatNum(item.w)} ${item.u} và chiều cao là ${formatNum(item.h)} ${item.u}. Tính diện tích xung quanh của thùng hàng đó.`,
         ans,
         [(item.l + item.w) * item.h, ans + 40, ans - 30],
@@ -693,7 +709,7 @@ const generateRectSxqSet = (): ArenaQuestion[] => {
     ...midConv.map((item, i) => {
       const ans = 2 * (item.lNum + item.wNum) * item.hNum;
       return buildQuestion(
-        5 + i,
+        6 + i,
         `Một hình hộp chữ nhật có chiều dài là ${item.lText}, chiều rộng là ${item.wText} và chiều cao là ${item.hText}. Tính diện tích xung quanh của hình hộp chữ nhật đó theo đơn vị ${item.targetName}.`,
         ans,
         [(item.lNum + item.wNum) * item.hNum, ans / 10, ans + 120],
@@ -761,7 +777,7 @@ const generateCubeStpSet = (): ArenaQuestion[] => {
     { e: 7, u: 'dm', u2: 'dm²' },
     { e: 9, u: 'm', u2: 'm²' },
     { e: 6, u: 'cm', u2: 'cm²' }
-  ]).slice(0, 3);
+  ]).slice(0, 4);
 
   const midDec = shuffle([
     { e: 12.5, u: 'cm', u2: 'cm²' },
@@ -774,7 +790,7 @@ const generateCubeStpSet = (): ArenaQuestion[] => {
     { eText: '0,5 m', eNum: 5, targetName: 'đề-xi-mét vuông', u2: 'dm²' },
     { eText: '0,8 m', eNum: 8, targetName: 'đề-xi-mét vuông', u2: 'dm²' },
     { eText: '1,2 dm', eNum: 12, targetName: 'xăng-ti-mét vuông', u2: 'cm²' }
-  ]).slice(0, 2);
+  ]).slice(0, 1);
 
   const invEdge = pick([
     { e: 7, stp: 294, u: 'cm', u2: 'cm²' },
@@ -810,7 +826,7 @@ const generateCubeStpSet = (): ArenaQuestion[] => {
     ...midDec.map((item, i) => {
       const ans = item.e * item.e * 6;
       return buildQuestion(
-        3 + i,
+        4 + i,
         `Một khối gỗ hình lập phương có độ dài cạnh là ${formatNum(item.e)} ${item.u}. Tính diện tích toàn phần của khối gỗ đó.`,
         ans,
         [item.e * item.e * 4, item.e * item.e * 5, ans + 12],
@@ -821,7 +837,7 @@ const generateCubeStpSet = (): ArenaQuestion[] => {
     ...midConv.map((item, i) => {
       const ans = item.eNum * item.eNum * 6;
       return buildQuestion(
-        5 + i,
+        6 + i,
         `Một hình lập phương có độ dài cạnh là ${item.eText}. Tính diện tích toàn phần của hình lập phương đó theo đơn vị ${item.targetName}.`,
         ans,
         [item.eNum * item.eNum * 4, ans / 10, ans + 60],
@@ -886,6 +902,11 @@ const generateVolumeSet = (): ArenaQuestion[] => {
     { l: 12, w: 7, h: 5, u: 'dm', u3: 'dm³' },
     { l: 14, w: 6, h: 5, u: 'cm', u3: 'cm³' }
   ]);
+  const q3b = pick([
+    { e: 8, u: 'cm', u3: 'cm³' },
+    { e: 9, u: 'dm', u3: 'dm³' },
+    { e: 10, u: 'cm', u3: 'cm³' }
+  ]);
 
   const q4 = pick([
     { l: 12.5, w: 8, h: 6, u: 'cm', u3: 'cm³' },
@@ -909,34 +930,12 @@ const generateVolumeSet = (): ArenaQuestion[] => {
       u3: 'dm³'
     },
     {
-      lText: '1,5 m',
-      wText: '10 dm',
-      hText: '8 dm',
-      lNum: 15,
-      wNum: 10,
-      hNum: 8,
-      targetName: 'đề-xi-mét khối',
-      u3: 'dm³'
-    }
-  ]);
-  const q7 = pick([
-    {
       lText: '2,5 dm',
       wText: '16 cm',
       hText: '12 cm',
       lNum: 25,
       wNum: 16,
       hNum: 12,
-      targetName: 'xăng-ti-mét khối',
-      u3: 'cm³'
-    },
-    {
-      lText: '3 dm',
-      wText: '15 cm',
-      hText: '14 cm',
-      lNum: 30,
-      wNum: 15,
-      hNum: 14,
       targetName: 'xăng-ti-mét khối',
       u3: 'cm³'
     }
@@ -995,6 +994,14 @@ const generateVolumeSet = (): ArenaQuestion[] => {
     ),
     buildQuestion(
       3,
+      `Tính thể tích của hình lập phương có độ dài cạnh là ${q3b.e} ${q3b.u}.`,
+      q3b.e * q3b.e * q3b.e,
+      [q3b.e * q3b.e * 6, q3b.e * q3b.e * 4, q3b.e * q3b.e * q3b.e + 64],
+      q3b.u3,
+      { kind: 'cube3d', edgeLabel: `Cạnh: ${q3b.e} ${q3b.u}` }
+    ),
+    buildQuestion(
+      4,
       `Một khối hộp chữ nhật có chiều dài là ${formatNum(q4.l)} ${q4.u}, chiều rộng là ${formatNum(q4.w)} ${q4.u} và chiều cao là ${formatNum(q4.h)} ${q4.u}. Tính thể tích của khối hộp đó.`,
       q4.l * q4.w * q4.h,
       [q4.l * q4.w * q4.h + 50, q4.l * q4.w * q4.h / 2, 2 * (q4.l + q4.w) * q4.h],
@@ -1007,7 +1014,7 @@ const generateVolumeSet = (): ArenaQuestion[] => {
       }
     ),
     buildQuestion(
-      4,
+      5,
       `Một khối lập phương có độ dài cạnh là ${formatNum(q5.e)} ${q5.u}. Tính thể tích của khối lập phương đó.`,
       q5.e * q5.e * q5.e,
       [q5.e * q5.e * 6, q5.e * q5.e * 4, q5.e * q5.e * q5.e + 100],
@@ -1015,7 +1022,7 @@ const generateVolumeSet = (): ArenaQuestion[] => {
       { kind: 'cube3d', edgeLabel: `Cạnh: ${formatNum(q5.e)} ${q5.u}` }
     ),
     buildQuestion(
-      5,
+      6,
       `Một bể chứa hình hộp chữ nhật có chiều dài là ${q6.lText}, chiều rộng là ${q6.wText} và chiều cao là ${q6.hText}. Tính thể tích của bể chứa đó theo đơn vị ${q6.targetName}.`,
       q6.lNum * q6.wNum * q6.hNum,
       [(q6.lNum * q6.wNum * q6.hNum) / 10, q6.lNum * q6.wNum * q6.hNum + 80, q6.lNum * q6.wNum],
@@ -1025,19 +1032,6 @@ const generateVolumeSet = (): ArenaQuestion[] => {
         lengthLabel: `Dài: ${q6.lText}`,
         widthLabel: `Rộng: ${q6.wText}`,
         heightLabel: `Cao: ${q6.hText}`
-      }
-    ),
-    buildQuestion(
-      6,
-      `Một hộp đựng đồ chơi hình hộp chữ nhật có chiều dài là ${q7.lText}, chiều rộng là ${q7.wText} và chiều cao là ${q7.hText}. Tính thể tích chiếc hộp đó theo đơn vị ${q7.targetName}.`,
-      q7.lNum * q7.wNum * q7.hNum,
-      [(q7.lNum * q7.wNum * q7.hNum) / 10, q7.lNum * q7.wNum * q7.hNum + 400, 2 * (q7.lNum + q7.wNum) * q7.hNum],
-      q7.u3,
-      {
-        kind: 'box3d',
-        lengthLabel: `Dài: ${q7.lText}`,
-        widthLabel: `Rộng: ${q7.wText}`,
-        heightLabel: `Cao: ${q7.hText}`
       }
     ),
     buildQuestion(
@@ -1093,9 +1087,9 @@ const generateOtherArenaSet = (type: GameType): ArenaQuestion[] => {
         { q: 'Một xe máy đi quãng đường dài 90 km hết 2 giờ. Tính vận tốc của xe máy đó.', ans: 45, wrongs: [40, 50, 180], u: 'km/giờ', s: '90 km', t: '2 giờ' },
         { q: 'Một ô tô đi quãng đường dài 180 km hết 3 giờ. Tính vận tốc của ô tô đó.', ans: 60, wrongs: [55, 65, 540], u: 'km/giờ', s: '180 km', t: '3 giờ' },
         { q: 'Một người đi xe đạp đi quãng đường dài 48 km hết 3 giờ. Tính vận tốc của người đi xe đạp.', ans: 16, wrongs: [14, 18, 24], u: 'km/giờ', s: '48 km', t: '3 giờ' },
+        { q: 'Một tàu thủy đi quãng đường dài 120 km hết 4 giờ. Tính vận tốc của tàu thủy đó.', ans: 30, wrongs: [25, 35, 40], u: 'km/giờ', s: '120 km', t: '4 giờ' },
         { q: 'Một ca nô đi quãng đường dài 67,5 km hết 2 giờ 30 phút. Tính vận tốc của ca nô đó.', ans: 27, wrongs: [25, 29, 30], u: 'km/giờ', s: '67,5 km', t: '2,5 giờ' },
         { q: 'Một ô tô đi quãng đường dài 192 km hết 3 giờ 12 phút. Tính vận tốc của ô tô đó.', ans: 60, wrongs: [56, 62, 64], u: 'km/giờ', s: '192 km', t: '3,2 giờ' },
-        { q: 'Một người chạy bộ quãng đường dài 1.500 mét hết 5 phút. Tính vận tốc chạy của người đó theo đơn vị mét/phút.', ans: 300, wrongs: [250, 350, 400], u: 'm/phút', s: '1.500 m', t: '5 phút' },
         { q: 'Một đoàn tàu đi quãng đường dài 162 km trong thời gian 2 giờ 15 phút. Tính vận tốc của đoàn tàu đó.', ans: 72, wrongs: [68, 75, 76], u: 'km/giờ', s: '162 km', t: '2,25 giờ' },
         { q: 'Một xe tải khởi hành từ A lúc 7 giờ và đến B lúc 10 giờ 30 phút, biết quãng đường AB dài 157,5 km. Tính vận tốc của xe tải đó.', ans: 45, wrongs: [42, 48, 52.5], u: 'km/giờ', s: '157,5 km', t: '3,5 giờ' },
         { q: 'Một người đi xe máy trên quãng đường dài 126 km. Sau khi đi với vận tốc đều, người đó đến nơi sớm hơn dự định và hết tổng cộng 2 giờ 48 phút. Tính vận tốc của xe máy đó.', ans: 45, wrongs: [42, 48, 50], u: 'km/giờ', s: '126 km', t: '2,8 giờ' },
@@ -1117,10 +1111,10 @@ const generateOtherArenaSet = (type: GameType): ArenaQuestion[] => {
         { q: 'Một ô tô đi với vận tốc 52 km/giờ trong thời gian 3 giờ. Tính quãng đường ô tô đi được.', ans: 156, wrongs: [152, 160, 146], u: 'km', v: '52 km/giờ', t: '3 giờ' },
         { q: 'Một xe máy đi với vận tốc 40 km/giờ trong thời gian 4 giờ. Tính quãng đường xe máy đi được.', ans: 160, wrongs: [120, 180, 150], u: 'km', v: '40 km/giờ', t: '4 giờ' },
         { q: 'Một người đi xe đạp với vận tốc 15 km/giờ trong thời gian 2 giờ. Tính quãng đường người đó đi được.', ans: 30, wrongs: [25, 35, 45], u: 'km', v: '15 km/giờ', t: '2 giờ' },
+        { q: 'Một ca nô đi với vận tốc 25 km/giờ trong thời gian 3 giờ. Tính quãng đường ca nô đi được.', ans: 75, wrongs: [65, 80, 70], u: 'km', v: '25 km/giờ', t: '3 giờ' },
         { q: 'Một ô tô đi với vận tốc 48,5 km/giờ trong thời gian 3 giờ 30 phút. Tính quãng đường ô tô đã đi.', ans: 169.75, wrongs: [145.5, 165.75, 179.75], u: 'km', v: '48,5 km/giờ', t: '3,5 giờ' },
         { q: 'Một xe máy đi với vận tốc 42 km/giờ trong thời gian 2 giờ 15 phút. Tính quãng đường xe máy đi được.', ans: 94.5, wrongs: [84, 90.5, 96.5], u: 'km', v: '42 km/giờ', t: '2,25 giờ' },
         { q: 'Một vận động viên chạy với vận tốc 240 mét/phút trong thời gian 15 phút. Tính quãng đường chạy được theo đơn vị ki-lô-mét.', ans: 3.6, wrongs: [36, 3.2, 4.2], u: 'km', v: '240 m/phút', t: '15 phút' },
-        { q: 'Một ca nô đi với vận tốc 28,4 km/giờ trong thời gian 2 giờ 30 phút. Tính quãng đường ca nô đi được.', ans: 71, wrongs: [68, 74, 56.8], u: 'km', v: '28,4 km/giờ', t: '2,5 giờ' },
         { q: 'Một xe khách xuất phát lúc 6 giờ 30 phút và đến nơi lúc 9 giờ 15 phút với vận tốc 56 km/giờ. Tính độ dài quãng đường xe khách đã đi.', ans: 154, wrongs: [140, 168, 148], u: 'km', v: '56 km/giờ', t: '2,75 giờ' },
         { q: 'Một người đi xe máy khởi hành lúc 7 giờ 15 phút, đến 10 giờ thì tới nơi (dọc đường nghỉ 15 phút). Biết vận tốc xe máy là 44 km/giờ. Tính quãng đường người đó đã đi.', ans: 110, wrongs: [121, 99, 105], u: 'km', v: '44 km/giờ', t: '2,5 giờ chạy' },
         { q: 'Một ô tô đi trong 2 giờ đầu với vận tốc 50 km/giờ, sau đó đi tiếp 1 giờ 30 phút với vận tốc 60 km/giờ. Tính tổng quãng đường ô tô đã đi.', ans: 190, wrongs: [180, 200, 175], u: 'km', v: 'Hai chặng', t: '3,5 giờ' }
@@ -1141,10 +1135,10 @@ const generateOtherArenaSet = (type: GameType): ArenaQuestion[] => {
         { q: 'Một ô tô đi quãng đường dài 180 km với vận tốc 60 km/giờ. Tính thời gian ô tô đi hết quãng đường đó.', ans: 3, wrongs: [2, 4, 2.5], u: 'giờ', v: '60 km/giờ', s: '180 km' },
         { q: 'Một xe máy đi quãng đường dài 140 km với vận tốc 35 km/giờ. Tính thời gian xe máy đi hết quãng đường đó.', ans: 4, wrongs: [3, 5, 3.5], u: 'giờ', v: '35 km/giờ', s: '140 km' },
         { q: 'Một người đi xe đạp quãng đường dài 36 km với vận tốc 12 km/giờ. Tính thời gian người đó đi hết quãng đường.', ans: 3, wrongs: [2, 4, 3.5], u: 'giờ', v: '12 km/giờ', s: '36 km' },
+        { q: 'Một xe khách đi quãng đường dài 250 km với vận tốc 50 km/giờ. Tính thời gian xe khách đi hết quãng đường đó.', ans: 5, wrongs: [4, 6, 4.5], u: 'giờ', v: '50 km/giờ', s: '250 km' },
         { q: 'Một ô tô đi quãng đường dài 192,5 km với vận tốc 55 km/giờ. Tính thời gian ô tô đi hết quãng đường đó.', ans: 3.5, wrongs: [3.2, 3.8, 4], u: 'giờ', v: '55 km/giờ', s: '192,5 km' },
         { q: 'Một ca nô đi quãng đường dài 61,2 km với vận tốc 25,5 km/giờ. Tính thời gian ca nô đi hết quãng đường đó.', ans: 2.4, wrongs: [2.2, 2.5, 2.8], u: 'giờ', v: '25,5 km/giờ', s: '61,2 km' },
         { q: 'Một người đi bộ quãng đường dài 2,7 km với vận tốc 75 mét/phút. Hỏi người đó đi hết quãng đường trong bao nhiêu phút?', ans: 36, wrongs: [32, 40, 45], u: 'phút', v: '75 m/phút', s: '2,7 km' },
-        { q: 'Một tàu hỏa đi quãng đường dài 210 km với vận tốc 52,5 km/giờ. Tính thời gian tàu hỏa đi hết quãng đường đó.', ans: 4, wrongs: [3.5, 4.5, 5], u: 'giờ', v: '52,5 km/giờ', s: '210 km' },
         { q: 'Một xe máy đi quãng đường dài 108 km với vận tốc 45 km/giờ, dọc đường người đó dừng nghỉ 15 phút. Tính tổng thời gian cả đi và nghỉ của người đó theo đơn vị phút.', ans: 159, wrongs: [144, 150, 165], u: 'phút', v: '45 km/giờ', s: '108 km' },
         { q: 'Một ô tô đi quãng đường dài 135 km hết tổng thời gian là 2 giờ 30 phút bao gồm 15 phút nghỉ dọc đường. Tính thời gian thực tế ô tô chạy trên đường theo đơn vị giờ.', ans: 2.25, wrongs: [2.5, 2.75, 2], u: 'giờ', v: 'Chạy thực tế', s: '135 km' },
         { q: 'Quãng đường AB dài 150 km. Một ô tô đi nửa quãng đường đầu với vận tốc 50 km/giờ và nửa quãng đường sau với vận tốc 75 km/giờ. Tính tổng thời gian ô tô đi từ A đến B.', ans: 2.5, wrongs: [2.4, 3, 2.8], u: 'giờ', v: 'Hai chặng', s: '150 km' }
@@ -1165,8 +1159,8 @@ const generateOtherArenaSet = (type: GameType): ArenaQuestion[] => {
         { q: 'Hai xe đi ngược chiều nhau với vận tốc lần lượt là 45 km/giờ và 35 km/giờ. Tính tổng vận tốc của hai xe.', ans: 80, wrongs: [70, 85, 10], u: 'km/giờ', opp: true, l1: '45 km/giờ', l2: '35 km/giờ', bot: 'Tổng vận tốc: ?' },
         { q: 'Hai xe đi cùng chiều với vận tốc lần lượt là 54 km/giờ và 36 km/giờ. Tính hiệu vận tốc của hai xe.', ans: 18, wrongs: [16, 20, 90], u: 'km/giờ', opp: false, l1: '54 km/giờ', l2: '36 km/giờ', bot: 'Hiệu vận tốc: ?' },
         { q: 'Hai tỉnh A và B cách nhau 180 km. Hai xe xuất phát cùng lúc đi ngược chiều nhau với vận tốc 50 km/giờ và 40 km/giờ. Hỏi sau bao lâu thì hai xe gặp nhau?', ans: 2, wrongs: [3, 1.5, 2.5], u: 'giờ', opp: true, l1: '50 km/giờ', l2: '40 km/giờ', bot: 'AB = 180 km · Gặp nhau sau: ?' },
+        { q: 'Hai xe xuất phát cùng lúc từ hai điểm cách nhau 45 km đi cùng chiều để đuổi theo nhau. Xe đi sau có vận tốc 50 km/giờ, xe đi trước có vận tốc 35 km/giờ. Sau bao lâu xe sau đuổi kịp xe trước?', ans: 3, wrongs: [2, 4, 2.5], u: 'giờ', opp: false, l1: '50 km/giờ', l2: '35 km/giờ', bot: 'Cách nhau 45 km · Đuổi kịp sau: ?' },
         { q: 'Quãng đường AB dài 214,5 km. Hai xe khởi hành cùng lúc đi ngược chiều với vận tốc 48,5 km/giờ và 37,3 km/giờ. Sau bao lâu thì hai xe gặp nhau?', ans: 2.5, wrongs: [2.2, 3, 2.8], u: 'giờ', opp: true, l1: '48,5 km/giờ', l2: '37,3 km/giờ', bot: 'AB = 214,5 km · Gặp nhau sau: ?' },
-        { q: 'Hai xe xuất phát cùng lúc từ hai điểm cách nhau 60 km đi cùng chiều để đuổi theo nhau. Xe đi sau có vận tốc 55 km/giờ, xe đi trước có vận tốc 40 km/giờ. Sau bao lâu xe sau đuổi kịp xe trước?', ans: 4, wrongs: [3, 5, 2.5], u: 'giờ', opp: false, l1: '55 km/giờ', l2: '40 km/giờ', bot: 'Cách nhau 60 km · Đuổi kịp sau: ?' },
         { q: 'Hai tỉnh cách nhau 225 km. Hai xe đi ngược chiều nhau và gặp nhau sau 2 giờ 30 phút. Biết vận tốc xe thứ nhất là 48 km/giờ. Tính vận tốc của xe thứ hai.', ans: 42, wrongs: [45, 38, 40], u: 'km/giờ', opp: true, l1: '48 km/giờ', l2: 'Vận tốc: ?', bot: 'AB = 225 km · Gặp sau 2,5 giờ' },
         { q: 'Hai người đi bộ ngược chiều nhau xuất phát từ hai điểm cách nhau 13,5 km với vận tốc 4,2 km/giờ và 4,8 km/giờ. Hỏi sau bao nhiêu phút thì hai người gặp nhau?', ans: 90, wrongs: [75, 80, 105], u: 'phút', opp: true, l1: '4,2 km/giờ', l2: '4,8 km/giờ', bot: 'Cách nhau 13,5 km · Gặp sau: ? phút' },
         { q: 'Lúc 7 giờ 15 phút, hai xe xuất phát cùng lúc từ A và B cách nhau 234 km đi ngược chiều với vận tốc 52 km/giờ và 38 km/giờ. Hỏi hai xe gặp nhau sau bao nhiêu giờ?', ans: 2.6, wrongs: [2.4, 2.5, 3], u: 'giờ', opp: true, l1: '52 km/giờ', l2: '38 km/giờ', bot: 'AB = 234 km · Thời gian: ?' },
@@ -1214,8 +1208,8 @@ const generateOtherArenaSet = (type: GameType): ArenaQuestion[] => {
         { q: 'Tổng của hai số là 86 và hiệu của hai số đó là 14. Tìm số lớn.', ans: 50, wrongs: [36, 48, 52], u: 'đơn vị', f: 'Tổng = 86 · Hiệu = 14' },
         { q: 'Hai lớp 5A và 5B quyên góp được tất cả 120 quyển vở. Lớp 5A góp nhiều hơn lớp 5B là 18 quyển. Hỏi lớp 5B góp được bao nhiêu quyển vở?', ans: 51, wrongs: [69, 54, 48], u: 'quyển vở', f: 'Tổng = 120 · Hiệu = 18' },
         { q: 'Hai kho chứa tất cả 250 tấn thóc. Kho thứ nhất chứa nhiều hơn kho thứ hai 30 tấn. Hỏi kho thứ nhất chứa bao nhiêu tấn thóc?', ans: 140, wrongs: [110, 130, 145], u: 'tấn', f: 'Tổng = 250 · Hiệu = 30' },
-        { q: 'Một khu vườn hình chữ nhật có nửa chu vi là 145 m, chiều dài hơn chiều rộng 27 m. Tính chiều dài khu vườn đó.', ans: 86, wrongs: [59, 82, 88], u: 'm', f: 'Tổng = 145 m · Hiệu = 27 m' },
-        { q: 'Tổng số học sinh của hai khối 4 và 5 là 645 học sinh, biết khối 5 ít hơn khối 4 là 35 học sinh. Hỏi khối 5 có bao nhiêu học sinh?', ans: 305, wrongs: [340, 315, 295], u: 'học sinh', f: 'Tổng = 645 · Hiệu = 35' },
+        { q: 'Hai thùng chứa tất cả 180 lít dầu. Thùng thứ nhất chứa nhiều hơn thùng thứ hai 24 lít. Hỏi thùng thứ nhất chứa bao nhiêu lít dầu?', ans: 102, wrongs: [78, 96, 108], u: 'lít', f: 'Tổng = 180 lít · Hiệu = 24 lít' },
+        { q: 'Một khu vườn hình chữ nhật có nửa chu vi là 145 m, chiều dài hơn chiều rộng 27 m. Tính chiều dài khu vườn đó.', ans: 86, wrongs: [59, 82, 88], u: 'm', f: 'Nửa chu vi = 145 m · Hiệu = 27 m' },
         { q: 'Một mảnh đất hình chữ nhật có chu vi là 220 m, chiều dài hơn chiều rộng 24 m. Tính chiều rộng của mảnh đất đó.', ans: 43, wrongs: [67, 98, 45], u: 'm', f: 'Chu vi = 220 m · Hiệu = 24 m' },
         { q: 'Trung bình cộng của hai số là 184,5 và hiệu của hai số là 45. Tìm số lớn.', ans: 207, wrongs: [162, 114.75, 212], u: 'đơn vị', f: 'Trung bình cộng = 184,5 · Hiệu = 45' },
         { q: 'Hai kho chứa 840 tấn gạo. Nếu chuyển 40 tấn từ kho thứ nhất sang kho thứ hai thì hai kho bằng nhau. Hỏi lúc đầu kho thứ nhất có bao nhiêu tấn gạo?', ans: 460, wrongs: [440, 380, 480], u: 'tấn', f: 'Tổng = 840 tấn · Chuyển 40 tấn' },
@@ -1239,8 +1233,8 @@ const generateOtherArenaSet = (type: GameType): ArenaQuestion[] => {
         { q: 'Tổng của hai số là 90, tỉ số của hai số đó là 2/3. Tìm số bé.', ans: 36, wrongs: [54, 30, 40], u: 'đơn vị', p1: 2, p2: 3, f: 'Tổng = 90 · Tỉ số = 2/3' },
         { q: 'Một trang trại nuôi 140 con gà và vịt, biết số gà bằng 3/4 số vịt. Hỏi trang trại đó nuôi bao nhiêu con gà?', ans: 60, wrongs: [80, 70, 50], u: 'con gà', p1: 3, p2: 4, f: 'Tổng = 140 con · Tỉ số = 3/4' },
         { q: 'Thư viện có 240 quyển sách gồm sách giáo khoa và truyện, biết số sách giáo khoa bằng 3/5 số truyện. Tính số sách giáo khoa.', ans: 90, wrongs: [150, 80, 100], u: 'quyển sách', p1: 3, p2: 5, f: 'Tổng = 240 · Tỉ số = 3/5' },
-        { q: 'Một mảnh vườn hình chữ nhật có nửa chu vi là 120 m, chiều rộng bằng 3/5 chiều dài. Tính chiều dài mảnh vườn đó.', ans: 75, wrongs: [45, 70, 80], u: 'm', p1: 3, p2: 5, f: 'Nửa chu vi = 120 m · Tỉ số = 3/5' },
         { q: 'Số học sinh nữ bằng 4/5 số học sinh nam và ít hơn số học sinh nam là 48 em. Hỏi có bao nhiêu học sinh nữ?', ans: 192, wrongs: [240, 160, 200], u: 'học sinh', p1: 4, p2: 5, f: 'Hiệu = 48 em · Tỉ số = 4/5' },
+        { q: 'Một mảnh vườn hình chữ nhật có nửa chu vi là 120 m, chiều rộng bằng 3/5 chiều dài. Tính chiều dài mảnh vườn đó.', ans: 75, wrongs: [45, 70, 80], u: 'm', p1: 3, p2: 5, f: 'Nửa chu vi = 120 m · Tỉ số = 3/5' },
         { q: 'Một hình chữ nhật có chu vi 160 m, chiều rộng bằng 3/5 chiều dài. Tính chiều rộng hình chữ nhật đó.', ans: 30, wrongs: [50, 60, 40], u: 'm', p1: 3, p2: 5, f: 'Chu vi = 160 m · Tỉ số = 3/5' },
         { q: 'Trung bình cộng của hai số là 225, biết số bé bằng 2/3 số lớn. Tìm số lớn.', ans: 270, wrongs: [180, 135, 250], u: 'đơn vị', p1: 2, p2: 3, f: 'Trung bình cộng = 225 · Tỉ số = 2/3' },
         { q: 'Tuổi con bằng 2/7 tuổi bố và kém tuổi bố 30 tuổi. Hỏi 4 năm nữa bố bao nhiêu tuổi?', ans: 46, wrongs: [42, 44, 48], u: 'tuổi', p1: 2, p2: 7, f: 'Hiệu = 30 tuổi · Tỉ số = 2/7' },
@@ -1309,15 +1303,15 @@ const generateOtherArenaSet = (type: GameType): ArenaQuestion[] => {
     default: {
       const items = [
         { q: 'Trường có 400 học sinh, trong đó 35% tham gia câu lạc bộ Thể thao. Hỏi có bao nhiêu học sinh tham gia câu lạc bộ Thể thao?', ans: 140, wrongs: [120, 150, 160], u: 'học sinh' },
-        { q: 'Một hộp có 200 viên bi gồm bi đỏ, bi xanh và bi vàng. Biết bi đỏ chiếm 40% và bi xanh chiếm 35%. Hỏi có bao nhiêu viên bi vàng?', ans: 50, wrongs: [40, 60, 75], u: 'viên bi' },
         { q: 'Tung một đồng xu 100 lần, thấy mặt ngửa xuất hiện 54 lần. Hỏi mặt sấp xuất hiện bao nhiêu lần?', ans: 46, wrongs: [44, 54, 48], u: 'lần' },
         { q: 'Thư viện cho mượn sách trong 4 quý lần lượt là 320, 410, 380 và 490 quyển sách. Tính tổng số sách đã cho mượn trong cả năm.', ans: 1600, wrongs: [1500, 1580, 1620], u: 'quyển sách' },
+        { q: 'Biểu đồ ghi số cây lớp 5A trồng được là 45 cây, lớp 5B trồng được 55 cây. Tính tổng số cây cả hai lớp trồng được.', ans: 100, wrongs: [90, 105, 110], u: 'cây' },
+        { q: 'Một hộp có 200 viên bi gồm bi đỏ, bi xanh và bi vàng. Biết bi đỏ chiếm 40% và bi xanh chiếm 35%. Hỏi có bao nhiêu viên bi vàng?', ans: 50, wrongs: [40, 60, 75], u: 'viên bi' },
         { q: 'Khảo sát 1.200 học sinh: 45% thích Bóng đá, 25% thích Cầu lông, còn lại thích Bơi lội. Hỏi số học sinh thích Bơi lội là bao nhiêu em?', ans: 360, wrongs: [300, 420, 540], u: 'học sinh' },
         { q: 'Gieo một con xúc xắc 250 lần, trong đó mặt 6 chấm xuất hiện 45 lần. Tính tỉ số phần trăm số lần xuất hiện mặt 6 chấm so với tổng số lần gieo.', ans: 18, wrongs: [16, 20, 22], u: '%' },
         { q: 'Một nông trại thu hoạch được 450 kg xoài, chiếm 30% tổng sản lượng hoa quả của nông trại. Tính tổng sản lượng hoa quả của nông trại đó.', ans: 1500, wrongs: [1350, 1600, 1800], u: 'kg' },
         { q: 'Quay vòng quay may mắn 300 lần, tỉ số số lần kim chỉ vào ô trúng thưởng là 7/20. Hỏi có bao nhiêu lần kim chỉ vào ô không trúng thưởng?', ans: 195, wrongs: [105, 185, 205], u: 'lần' },
-        { q: 'Biểu đồ cột ghi lượng mưa tháng 8 là 320 mm và tháng 9 là 400 mm. Hỏi lượng mưa tháng 9 tăng thêm bao nhiêu phần trăm so với tháng 8?', ans: 25, wrongs: [20, 30, 80], u: '%' },
-        { q: 'Kiểm tra 500 sản phẩm của nhà máy thấy có 15 sản phẩm lỗi. Theo tỉ lệ đó, nếu kiểm tra 2.000 sản phẩm cùng loại thì ước tính có bao nhiêu sản phẩm đạt chuẩn?', ans: 1940, wrongs: [1920, 1950, 1960], u: 'sản phẩm' }
+        { q: 'Biểu đồ cột ghi lượng mưa tháng 8 là 320 mm và tháng 9 là 400 mm. Hỏi lượng mưa tháng 9 tăng thêm bao nhiêu phần trăm so với tháng 8?', ans: 25, wrongs: [20, 30, 80], u: '%' }
       ];
       return items.map((it, idx) =>
         buildQuestion(idx, it.q, it.ans, it.wrongs, it.u, {

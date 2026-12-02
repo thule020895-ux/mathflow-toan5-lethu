@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { ShapeType } from '../types';
 import MascotCompanion from './MascotCompanion';
+import { InlineCanvasZoom } from './InteractiveBoardZoom';
 
 const INITIAL_3D_PARAMS = {
   rect_prism: { valL: 14, valW: 10, valH: 12 },
@@ -50,6 +51,8 @@ const Shape3DPanel: React.FC = () => {
   const [rotation, setRotation] = useState({ x: -25, y: 45 });
   const [isDragging, setIsDragging] = useState(false);
   const lastMousePos = useRef({ x: 0, y: 0 });
+  const [canvasZoom, setCanvasZoom] = useState(1);
+  const [isCanvasExpanded, setIsCanvasExpanded] = useState(false);
 
   const isInitialData = () => {
     if (selectedShape === 'rect_prism') {
@@ -177,9 +180,9 @@ const Shape3DPanel: React.FC = () => {
     }
   };
 
-  const curL = selectedShape === 'cube' ? params.a : params.l;
-  const curW = selectedShape === 'cube' ? params.a : params.w;
-  const curH = selectedShape === 'cube' ? params.a : params.h;
+  const curL = (selectedShape === 'cube' ? params.a : params.l) * canvasZoom;
+  const curW = (selectedShape === 'cube' ? params.a : params.w) * canvasZoom;
+  const curH = (selectedShape === 'cube' ? params.a : params.h) * canvasZoom;
 
   const info = selectedShape === 'rect_prism' ? {
     title: 'Hình Hộp Chữ Nhật',
@@ -373,7 +376,11 @@ const Shape3DPanel: React.FC = () => {
         
         {/* BẢNG MÔ PHỎNG 3D VỚI LƯỚI Ô VUÔNG TOÁN */}
         <div 
-          className="w-full aspect-[16/10] md:min-h-[460px] math-grid-bg rounded-3xl border-2 border-indigo-200 shadow-md board-shadow relative flex items-center justify-center cursor-grab active:cursor-grabbing perspective overflow-hidden select-none"
+          className={`${
+            isCanvasExpanded
+              ? 'fixed inset-0 z-50 rounded-none border-0 h-screen'
+              : 'w-full aspect-[16/10] md:min-h-[460px] rounded-3xl border-2 border-indigo-200'
+          } math-grid-bg shadow-md board-shadow relative flex items-center justify-center cursor-grab active:cursor-grabbing perspective overflow-hidden select-none`}
           onMouseDown={handleMouseDown}
           onMouseMove={handleMouseMove}
           onMouseUp={handleMouseUp}
@@ -394,13 +401,29 @@ const Shape3DPanel: React.FC = () => {
             </div>
           </div>
 
-          <button 
-            onClick={() => setRotation({ x: -25, y: 45 })}
-            className="absolute top-4 right-4 p-2 bg-white rounded-xl shadow-md hover:bg-indigo-50 border border-indigo-100 transition-all z-20 text-indigo-700 active:scale-95"
-            title="Đặt lại góc nhìn chuẩn"
+          <div
+            className="absolute top-4 right-4 z-20 flex items-center gap-2"
+            onMouseDown={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
           >
-            <RotateCw size={18} />
-          </button>
+            <InlineCanvasZoom
+              scale={canvasZoom}
+              onZoomIn={() => setCanvasZoom((z) => Math.min(1.6, Number((z + 0.15).toFixed(2))))}
+              onZoomOut={() => setCanvasZoom((z) => Math.max(0.7, Number((z - 0.15).toFixed(2))))}
+              onReset={() => setCanvasZoom(1)}
+              min={0.7}
+              isExpanded={isCanvasExpanded}
+              onToggleExpand={() => setIsCanvasExpanded((prev) => !prev)}
+            />
+            <button 
+              type="button"
+              onClick={() => setRotation({ x: -25, y: 45 })}
+              className="p-2.5 bg-white rounded-xl shadow-md hover:bg-indigo-50 border border-indigo-100 transition-all text-indigo-700 active:scale-95 cursor-pointer"
+              title="Đặt lại góc nhìn chuẩn"
+            >
+              <RotateCw size={18} />
+            </button>
+          </div>
 
           {/* 3D Root Container */}
           <div 

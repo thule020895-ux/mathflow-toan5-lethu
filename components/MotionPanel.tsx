@@ -22,6 +22,7 @@ import {
   Clock,
   MapPin
 } from 'lucide-react';
+import { InlineCanvasZoom } from './InteractiveBoardZoom';
 
 type MotionMode = 's' | 'v' | 't';
 
@@ -63,6 +64,8 @@ const MotionPanel: React.FC = () => {
   const [animProgress, setAnimProgress] = useState(0); // 0..100
   const [isPlaying, setIsPlaying] = useState(false);
   const [showSimAnswer, setShowSimAnswer] = useState(false);
+  const [trackZoom, setTrackZoom] = useState(1);
+  const [isBoardExpanded, setIsBoardExpanded] = useState(false);
 
   // Trạng thái ẩn/hiện bài giải mẫu chi tiết
   const [showSampleSolution, setShowSampleSolution] = useState(false);
@@ -489,7 +492,13 @@ const MotionPanel: React.FC = () => {
       <div className="flex-1 min-w-0 p-3.5 md:p-5 flex flex-col bg-white overflow-y-auto justify-between gap-3.5">
         
         {/* KHUNG MÔ PHỎNG ĐƯỜNG CHUYỂN ĐỘNG TRÊN NỀN Ô LY TOÁN */}
-        <div className="w-full math-grid-bg rounded-2xl border-2 border-orange-200 shadow-sm board-shadow p-3 md:p-4 select-none flex flex-col gap-2">
+        <div
+          className={`${
+            isBoardExpanded
+              ? 'fixed inset-0 z-50 rounded-none border-0 justify-center p-6 md:p-10'
+              : 'w-full rounded-2xl border-2 border-orange-200 p-3 md:p-4'
+          } math-grid-bg shadow-sm board-shadow select-none flex flex-col gap-2`}
+        >
           {/* Header khung mô phỏng + Cụm nút thao tác ở góc trên bên phải */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="bg-orange-600 text-white px-3 py-1 rounded-xl text-[11px] font-black uppercase tracking-wider shadow-xs flex items-center gap-1.5">
@@ -497,12 +506,24 @@ const MotionPanel: React.FC = () => {
               MÔ PHỎNG ĐƯỜNG CHUYỂN ĐỘNG
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               {isUnitMismatch && (
                 <span className="px-2 py-1 rounded-lg bg-rose-100 text-rose-800 border border-rose-300 text-[11px] font-extrabold animate-pulse">
                   ⚠ Lệch đơn vị
                 </span>
               )}
+
+              <InlineCanvasZoom
+                scale={trackZoom}
+                onZoomIn={() => setTrackZoom((z) => Math.min(1.45, Number((z + 0.15).toFixed(2))))}
+                onZoomOut={() => setTrackZoom((z) => Math.max(0.85, Number((z - 0.15).toFixed(2))))}
+                onReset={() => setTrackZoom(1)}
+                min={0.85}
+                max={1.45}
+                isExpanded={isBoardExpanded}
+                onToggleExpand={() => setIsBoardExpanded((prev) => !prev)}
+                className="!shadow-xs border-orange-200"
+              />
 
               {/* Cụm nút icon thao tác gọn ở góc */}
               <div className="flex items-center gap-1 bg-white/95 border border-orange-200 rounded-xl p-1 shadow-xs">
@@ -512,13 +533,13 @@ const MotionPanel: React.FC = () => {
                   disabled={isPlaying}
                   title="Chạy"
                   aria-label="Chạy mô phỏng"
-                  className={`w-7 h-7 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
                     isPlaying
                       ? 'bg-emerald-100 text-emerald-400 cursor-not-allowed'
                       : 'bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95'
                   }`}
                 >
-                  <Play size={13} fill="currentColor" />
+                  <Play size={14} fill="currentColor" />
                 </button>
                 <button
                   type="button"
@@ -526,42 +547,46 @@ const MotionPanel: React.FC = () => {
                   disabled={!isPlaying}
                   title="Tạm dừng"
                   aria-label="Tạm dừng mô phỏng"
-                  className={`w-7 h-7 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
                     !isPlaying
                       ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
                       : 'bg-amber-500 hover:bg-amber-600 text-white active:scale-95'
                   }`}
                 >
-                  <Pause size={13} fill="currentColor" />
+                  <Pause size={14} fill="currentColor" />
                 </button>
                 <button
                   type="button"
                   onClick={handleResetSim}
                   title="Đặt lại"
                   aria-label="Đặt lại mô phỏng"
-                  className="w-7 h-7 rounded-lg flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all active:scale-95 cursor-pointer"
+                  className="w-8 h-8 rounded-lg flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all active:scale-95 cursor-pointer"
                 >
-                  <RotateCcw size={13} />
+                  <RotateCcw size={14} />
                 </button>
               </div>
 
               <button
                 type="button"
                 onClick={() => setShowSimAnswer(prev => !prev)}
-                className={`px-2.5 py-1.5 rounded-xl text-xs font-extrabold shadow-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer border ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer border ${
                   isAnswerVisible
                     ? 'bg-emerald-600 text-white border-emerald-500 hover:bg-emerald-700'
                     : 'bg-white text-orange-800 border-orange-300 hover:bg-amber-50'
                 }`}
               >
-                {isAnswerVisible ? <EyeOff size={13} /> : <Eye size={13} />}
+                {isAnswerVisible ? <EyeOff size={14} /> : <Eye size={14} />}
                 <span>{isAnswerVisible ? 'Ẩn đáp án' : 'Hiện đáp án'}</span>
               </button>
             </div>
           </div>
 
           {/* Khu vực đường chạy + Xe + Vạch chia thời gian */}
-          <div className="pt-14 pb-0 px-5 md:px-8 relative">
+          <div
+            className="overflow-x-auto overflow-y-visible transition-all duration-200"
+            style={{ zoom: trackZoom }}
+          >
+          <div className="pt-14 pb-1 px-5 md:px-8 relative">
             <div className="relative w-full">
               {/* Xe chuyển động + Nhãn động thời gian & quãng đường */}
               <div
@@ -687,6 +712,7 @@ const MotionPanel: React.FC = () => {
                 </div>
               </div>
             </div>
+          </div>
           </div>
 
           {/* Thanh trượt tua tiến trình siêu gọn */}

@@ -66,7 +66,13 @@ const GAMES: GameConfig[] = [
 ];
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D'];
-const TOTAL_TIME_SECONDS = 180;
+const TOTAL_TIME_SECONDS = 360; // 6 phút cho bộ đề 10 câu hỏi
+
+const formatCountdown = (seconds: number): string => {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+};
 
 const GamePanel: React.FC<GamePanelProps> = ({ openPercentHuntSignal = 0 }) => {
   const [isPercentHuntOpen, setIsPercentHuntOpen] = useState(openPercentHuntSignal > 0);
@@ -177,8 +183,8 @@ const GamePanel: React.FC<GamePanelProps> = ({ openPercentHuntSignal = 0 }) => {
           <h2 className="text-2xl md:text-3xl font-black text-slate-800 uppercase tracking-tight">
             Đấu Trường Trò Chơi Toán Học
           </h2>
-          <p className="text-slate-500 font-semibold text-sm">
-            Chọn một thử thách tính nhanh để rèn luyện phản xạ và tư duy hình học!
+          <p className="text-slate-500 font-semibold text-sm max-w-3xl mx-auto">
+            Mỗi trò chơi gồm 10 câu hỏi trong 6 phút (4 Nhận biết · 3 Thông hiểu · 3 Vận dụng); riêng Săn tìm đáp án đúng gồm 4 tình huống (2 Nhận biết · 1 Thông hiểu · 1 Vận dụng).
           </p>
         </div>
 
@@ -197,8 +203,11 @@ const GamePanel: React.FC<GamePanelProps> = ({ openPercentHuntSignal = 0 }) => {
                 🎯 Săn tìm đáp án đúng (Tỉ số phần trăm)
               </h4>
               <p className="text-slate-600 text-xs leading-relaxed line-clamp-2 font-semibold">
-                Tìm giá trị phần trăm của một số · Toán 5, Tập 2 với 4 tình huống thực tế và chế độ giáo viên mở rộng.
+                Tìm giá trị phần trăm của một số · 4 tình huống (2 Nhận biết · 1 Thông hiểu · 1 Vận dụng).
               </p>
+              <div className="mt-2 text-[11px] font-extrabold text-teal-700">
+                4 câu · 2 phút 24 giây · Tỉ lệ 2-1-1
+              </div>
             </div>
             <div className="absolute right-3.5 bottom-3.5 opacity-0 group-hover:opacity-100 transition-opacity">
               <ChevronRight className="text-orange-500" size={18} />
@@ -226,6 +235,9 @@ const GamePanel: React.FC<GamePanelProps> = ({ openPercentHuntSignal = 0 }) => {
                 <p className="text-slate-500 text-xs leading-relaxed line-clamp-2 font-medium">
                   {game.description}
                 </p>
+                <div className="mt-2 text-[11px] font-extrabold text-indigo-600">
+                  10 câu · 6 phút · Tỉ lệ 4-3-3
+                </div>
               </div>
               <div className="absolute right-3.5 bottom-3.5 opacity-0 group-hover:opacity-100 transition-opacity">
                 <ChevronRight className="text-sky-500" size={18} />
@@ -351,11 +363,13 @@ const GamePanel: React.FC<GamePanelProps> = ({ openPercentHuntSignal = 0 }) => {
         <div className="flex items-center gap-5 sm:gap-7">
           <div className="text-center">
             <p className="text-[10px] font-black text-white/50 uppercase tracking-widest">
-              Thời gian
+              Thời gian (6 phút)
             </p>
-            <div className="flex items-center gap-1.5 text-xl sm:text-2xl font-black text-orange-400 tabular-nums">
+            <div className={`flex items-center gap-1.5 text-xl sm:text-2xl font-black tabular-nums ${
+              timeLeft <= 30 ? 'text-rose-400 animate-pulse' : 'text-orange-400'
+            }`}>
               <Timer size={18} />
-              <span>{timeLeft} giây</span>
+              <span>{formatCountdown(timeLeft)}</span>
             </div>
           </div>
           <div className="text-right">
@@ -407,7 +421,7 @@ const GamePanel: React.FC<GamePanelProps> = ({ openPercentHuntSignal = 0 }) => {
                   </span>
                   <span
                     className={`px-3 py-1 rounded-xl text-xs font-black border ${
-                      currentQ.difficulty === 'Cơ bản'
+                      currentQ.difficulty === 'Nhận biết'
                         ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                         : currentQ.difficulty === 'Thông hiểu'
                         ? 'bg-sky-50 text-sky-800 border-sky-200'

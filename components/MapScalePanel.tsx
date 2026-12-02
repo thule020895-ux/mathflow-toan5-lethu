@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import MascotCompanion from './MascotCompanion';
 import confetti from 'canvas-confetti';
+import { InlineCanvasZoom } from './InteractiveBoardZoom';
 
 // Ảnh Bản đồ Hành chính thật Việt Nam có Hoàng Sa & Trường Sa
 const VIETNAM_REAL_MAP_URL = "https://i.ibb.co/gFH16FkC/508492193-705086259146747-8303790510885120251-n.jpg";
@@ -148,6 +149,8 @@ export const MapScalePanel: React.FC = () => {
   const [visualMode, setVisualMode] = useState<'vietnam' | 'school'>('vietnam');
   const [isMapModalOpen, setIsMapModalOpen] = useState<boolean>(false);
   const [isSchoolModalOpen, setIsSchoolModalOpen] = useState<boolean>(false);
+  const [mapZoom, setMapZoom] = useState<number>(1);
+  const [schoolZoom, setSchoolZoom] = useState<number>(1);
 
   // Trường học State
   const [schoolRealLength, setSchoolRealLength] = useState<number>(80); // 80 mét
@@ -320,7 +323,7 @@ export const MapScalePanel: React.FC = () => {
                     </div>
 
                     {/* Bản đồ Hành chính Thật Việt Nam kèm lớp đo lường tương tác */}
-                    <div className="relative w-full h-[520px] sm:h-[580px] rounded-3xl bg-[#edf0f2] border-2 border-amber-400 overflow-hidden flex items-center justify-center p-2 shadow-inner group">
+                    <div className="relative w-full h-[520px] sm:h-[580px] rounded-3xl bg-[#edf0f2] border-2 border-amber-400 overflow-auto flex items-center justify-center p-2 shadow-inner group">
                       {/* Huy hiệu ghi chú bản đồ thật & chủ quyền biển đảo */}
                       <div className="absolute top-3 left-3 z-10 bg-white/95 backdrop-blur-xs px-3 py-1.5 rounded-xl border border-amber-300 shadow-sm flex items-center gap-2 pointer-events-none">
                         <span className="text-base select-none">🇻🇳</span>
@@ -334,17 +337,32 @@ export const MapScalePanel: React.FC = () => {
                         </div>
                       </div>
 
-                      {/* Nút xem bản đồ gốc phóng to */}
-                      <button
-                        onClick={() => setIsMapModalOpen(true)}
-                        className="absolute top-3 right-3 z-10 bg-white/95 hover:bg-white text-slate-700 hover:text-amber-800 text-xs font-bold px-2.5 py-1.5 rounded-xl border border-slate-300 shadow-sm flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95 cursor-pointer"
-                        title="Xem toàn cảnh bản đồ hành chính thật phóng to"
-                      >
-                        <Maximize2 size={14} className="text-amber-600" />
-                        <span className="hidden sm:inline">Xem bản đồ gốc</span>
-                      </button>
+                      {/* Cụm Zoom + Xem bản đồ gốc */}
+                      <div className="absolute top-3 right-3 z-20 flex items-center gap-2">
+                        <InlineCanvasZoom
+                          scale={mapZoom}
+                          onZoomIn={() => setMapZoom((z) => Math.min(1.6, Number((z + 0.15).toFixed(2))))}
+                          onZoomOut={() => setMapZoom((z) => Math.max(0.85, Number((z - 0.15).toFixed(2))))}
+                          onReset={() => setMapZoom(1)}
+                          min={0.85}
+                        />
+                        <button
+                          onClick={() => setIsMapModalOpen(true)}
+                          className="bg-white/95 hover:bg-white text-slate-700 hover:text-amber-800 text-xs font-bold px-2.5 py-2 rounded-xl border border-slate-300 shadow-sm flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                          title="Xem toàn cảnh bản đồ hành chính thật phóng to"
+                        >
+                          <Maximize2 size={14} className="text-amber-600" />
+                          <span className="hidden sm:inline">Xem bản đồ gốc</span>
+                        </button>
+                      </div>
 
-                      <div className="relative h-full aspect-[453/640] max-w-full flex items-center justify-center">
+                      <div
+                        className="relative h-full aspect-[453/640] max-w-full flex items-center justify-center transition-all duration-200"
+                        style={{
+                          height: `${Math.round(mapZoom * 100)}%`,
+                          maxWidth: mapZoom > 1 ? 'none' : '100%',
+                        }}
+                      >
                         {/* Ảnh Bản Đồ Thật Nước Cộng hòa Xã hội Chủ nghĩa Việt Nam */}
                         <img
                           src={VIETNAM_REAL_MAP_URL}
@@ -647,22 +665,37 @@ export const MapScalePanel: React.FC = () => {
                     </div>
 
                     {/* Khung mô phỏng bản vẽ thiết kế sân trường thực tế */}
-                    <div className="relative w-full rounded-2xl bg-amber-50/40 border-2 border-amber-400 overflow-hidden flex flex-col items-center justify-center p-3 shadow-inner">
+                    <div className="relative w-full rounded-2xl bg-amber-50/40 border-2 border-amber-400 overflow-auto flex flex-col items-center justify-center p-3 shadow-inner">
                       {/* Tiêu đề & Tỉ lệ quy đổi */}
-                      <div className="w-full flex items-center justify-between mb-2 px-1">
+                      <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
                         <div className="flex items-center gap-1.5">
                           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
                           <span className="text-xs font-black text-slate-800">
                             Bản thiết kế - Trường PTDTBT Tiểu học Hội Nga
                           </span>
                         </div>
-                        <div className="text-[11px] font-bold text-amber-800 bg-white px-2 py-0.5 rounded-md border border-amber-200 shadow-2xs">
-                          1 cm trên bản vẽ = {(schoolScale / 100).toFixed(0)} m thực tế
+                        <div className="flex items-center gap-2">
+                          <InlineCanvasZoom
+                            scale={schoolZoom}
+                            onZoomIn={() => setSchoolZoom((z) => Math.min(1.6, Number((z + 0.15).toFixed(2))))}
+                            onZoomOut={() => setSchoolZoom((z) => Math.max(0.85, Number((z - 0.15).toFixed(2))))}
+                            onReset={() => setSchoolZoom(1)}
+                            min={0.85}
+                          />
+                          <div className="text-[11px] font-bold text-amber-800 bg-white px-2 py-1 rounded-md border border-amber-200 shadow-2xs">
+                            1 cm trên bản vẽ = {(schoolScale / 100).toFixed(0)} m thực tế
+                          </div>
                         </div>
                       </div>
 
                       {/* Vùng ảnh bản vẽ kèm thước đo tương tác */}
-                      <div className="relative w-full max-w-[560px] aspect-[640/478] rounded-xl overflow-hidden border border-slate-300 bg-white shadow-sm flex items-center justify-center">
+                      <div
+                        className="relative w-full aspect-[640/478] rounded-xl overflow-hidden border border-slate-300 bg-white shadow-sm flex items-center justify-center transition-all duration-200"
+                        style={{
+                          maxWidth: `${Math.round(560 * schoolZoom)}px`,
+                          width: schoolZoom > 1 ? `${Math.round(schoolZoom * 100)}%` : '100%',
+                        }}
+                      >
                         <img
                           src={SCHOOL_GROUND_PLAN_URL}
                           alt="Bản thiết kế mặt bằng trường học"

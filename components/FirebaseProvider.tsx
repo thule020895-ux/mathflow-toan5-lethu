@@ -184,18 +184,51 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      if (currentUser && !currentUser.isAnonymous) {
-        setUser(currentUser);
-        await syncUserProfile(currentUser);
-      } else {
-        setUser(null);
-        setUserProfile(null);
+    let settled = false;
+    const safetyTimer = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        setLoading(false);
       }
-      setLoading(false);
-    });
+    }, 2000);
 
-    return () => unsubscribe();
+    let unsubscribe = () => {};
+    try {
+      unsubscribe = onAuthStateChanged(
+        auth,
+        (currentUser) => {
+          settled = true;
+          clearTimeout(safetyTimer);
+          if (currentUser && !currentUser.isAnonymous) {
+            setUser(currentUser);
+            setLoading(false);
+            void syncUserProfile(currentUser);
+          } else {
+            setUser(null);
+            setUserProfile(null);
+            setLoading(false);
+          }
+        },
+        (err) => {
+          console.error('Auth state error:', err);
+          settled = true;
+          clearTimeout(safetyTimer);
+          setUser(null);
+          setUserProfile(null);
+          setLoading(false);
+        }
+      );
+    } catch (err) {
+      console.error('Failed to subscribe auth state:', err);
+      settled = true;
+      clearTimeout(safetyTimer);
+      setLoading(false);
+    }
+
+    return () => {
+      clearTimeout(safetyTimer);
+      unsubscribe();
+    };
   }, []);
 
   return (

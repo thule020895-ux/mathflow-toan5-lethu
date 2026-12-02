@@ -47,8 +47,13 @@ const App: React.FC = () => {
     const ua = navigator.userAgent || navigator.vendor;
     if (/Zalo|FBAN|FBAV|Instagram|Line/i.test(ua)) {
       setIsInAppBrowser(true);
-      if (/Android/i.test(ua)) {
-        window.location.href = `intent://${window.location.host}${window.location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;
+      const isTopWindow = typeof window !== 'undefined' && window.self === window.top;
+      if (isTopWindow && /Android/i.test(ua)) {
+        try {
+          window.location.href = `intent://${window.location.host}${window.location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;
+        } catch {
+          // ignore intent navigation errors
+        }
       }
     }
   }, []);

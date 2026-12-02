@@ -8,9 +8,12 @@ export type PercentHuntVisualType =
   | 'desk_lamp'
   | 'sports_shoes';
 
+export type PercentHuntCognitiveLevel = 'Nhận biết' | 'Thông hiểu' | 'Vận dụng';
+
 export interface PercentHuntScenario {
   id: string;
   level: 1 | 2 | 3 | 4;
+  cognitiveLevel: PercentHuntCognitiveLevel;
   levelTitle: string;
   question: string;
   options: string[];
@@ -47,7 +50,8 @@ export const PRESET_PERCENT_HUNT_SCENARIOS: PercentHuntScenario[] = [
   {
     id: 'preset-1',
     level: 1,
-    levelTitle: 'Mức 1 · Khởi động',
+    cognitiveLevel: 'Nhận biết',
+    levelTitle: 'Mức độ: Nhận biết',
     question:
       'Một chiếc cặp có giá 200 000 đồng, cửa hàng giảm giá 15%. Hỏi số tiền được giảm là bao nhiêu?',
     options: ['30 000 đồng', '15 000 đồng', '170 000 đồng', '20 000 đồng'],
@@ -61,7 +65,8 @@ export const PRESET_PERCENT_HUNT_SCENARIOS: PercentHuntScenario[] = [
   {
     id: 'preset-2',
     level: 2,
-    levelTitle: 'Mức 2 · Thông hiểu',
+    cognitiveLevel: 'Nhận biết',
+    levelTitle: 'Mức độ: Nhận biết',
     question:
       'Một bộ đồ dùng học tập có giá 120 000 đồng, nhân dịp khai giảng được giảm giá 25%. Hỏi số tiền được giảm là bao nhiêu?',
     options: ['30 000 đồng', '25 000 đồng', '90 000 đồng', '24 000 đồng'],
@@ -75,7 +80,8 @@ export const PRESET_PERCENT_HUNT_SCENARIOS: PercentHuntScenario[] = [
   {
     id: 'preset-3',
     level: 3,
-    levelTitle: 'Mức 3 · Vận dụng số thập phân',
+    cognitiveLevel: 'Thông hiểu',
+    levelTitle: 'Mức độ: Thông hiểu',
     question:
       'Khối lớp 5 của một trường có 160 học sinh, trong đó có 52,5% số học sinh tham gia câu lạc bộ Thể thao. Hỏi có bao nhiêu học sinh tham gia câu lạc bộ Thể thao?',
     options: ['84 học sinh', '76 học sinh', '80 học sinh', '82 học sinh'],
@@ -89,7 +95,8 @@ export const PRESET_PERCENT_HUNT_SCENARIOS: PercentHuntScenario[] = [
   {
     id: 'preset-4',
     level: 4,
-    levelTitle: 'Mức 4 · Vận dụng nâng cao 2 bước tính',
+    cognitiveLevel: 'Vận dụng',
+    levelTitle: 'Mức độ: Vận dụng',
     question:
       'Một chiếc ba lô chống gù có giá 450 000 đồng, cửa hàng giảm giá 20%. Hỏi sau khi giảm giá, người mua phải trả bao nhiêu tiền để mua chiếc ba lô đó?',
     options: ['360 000 đồng', '90 000 đồng', '430 000 đồng', '380 000 đồng'],
@@ -173,7 +180,8 @@ export function generateRandomPercentScenario(prevId?: string): PercentHuntScena
     const scenario: PercentHuntScenario = {
       id: uid,
       level: 1,
-      levelTitle: 'Mức 1 · Thực hành mở rộng',
+      cognitiveLevel: 'Nhận biết',
+      levelTitle: 'Mức độ: Nhận biết',
       question: `Một ${item.name} có giá ${formatVnNumber(price)} đồng, cửa hàng giảm giá ${percent}%. Hỏi số tiền được giảm là bao nhiêu?`,
       options,
       correctAnswer: `${formatVnNumber(discount)} đồng`,
@@ -215,7 +223,8 @@ export function generateRandomPercentScenario(prevId?: string): PercentHuntScena
     return {
       id: uid,
       level: 2,
-      levelTitle: 'Mức 2 · Thực hành mở rộng',
+      cognitiveLevel: 'Nhận biết',
+      levelTitle: 'Mức độ: Nhận biết',
       question: `Một ${item.name} có giá ${formatVnNumber(price)} đồng, nhân dịp năm học mới được giảm giá ${percent}%. Hỏi số tiền được giảm là bao nhiêu?`,
       options,
       correctAnswer: `${formatVnNumber(discount)} đồng`,
@@ -262,7 +271,8 @@ export function generateRandomPercentScenario(prevId?: string): PercentHuntScena
     return {
       id: uid,
       level: 3,
-      levelTitle: 'Mức 3 · Vận dụng số thập phân',
+      cognitiveLevel: 'Thông hiểu',
+      levelTitle: 'Mức độ: Thông hiểu',
       question: `Khối lớp 5 của một trường có ${totalStudents} học sinh, trong đó có ${formatVnNumber(percent)}% số học sinh tham gia ${club.name}. Hỏi có bao nhiêu học sinh tham gia ${club.name}?`,
       options,
       correctAnswer: `${formatVnNumber(result)} học sinh`,
@@ -301,7 +311,8 @@ export function generateRandomPercentScenario(prevId?: string): PercentHuntScena
   return {
     id: uid,
     level: 4,
-    levelTitle: 'Mức 4 · Vận dụng 2 bước tính',
+    cognitiveLevel: 'Vận dụng',
+    levelTitle: 'Mức độ: Vận dụng',
     question: `Một ${item4.name} có giá ${formatVnNumber(price4)} đồng, cửa hàng giảm giá ${percent4}%. Hỏi sau khi giảm giá, người mua phải trả bao nhiêu tiền để mua món đồ đó?`,
     options: options4,
     correctAnswer: `${formatVnNumber(paid4)} đồng`,

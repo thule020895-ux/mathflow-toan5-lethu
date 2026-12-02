@@ -278,7 +278,7 @@ const UnitConversionPanel: React.FC = () => {
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
             {currentCat.units.map((unit, idx) => {
               const isFrom = unit.symbol === fromUnit;
               const isTo = unit.symbol === toUnit;
@@ -305,7 +305,7 @@ const UnitConversionPanel: React.FC = () => {
                   <div className="text-base sm:text-lg font-black text-slate-800 my-1 font-mono">
                     {unit.symbol}
                   </div>
-                  <div className="text-[11px] font-medium text-slate-500 line-clamp-1">
+                  <div className="text-[11px] font-medium text-slate-500 leading-snug">
                     {unit.name}
                   </div>
                   {isFrom && (

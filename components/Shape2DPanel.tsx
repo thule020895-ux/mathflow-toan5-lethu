@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { ShapeType } from '../types';
 import MascotCompanion from './MascotCompanion';
+import { InlineCanvasZoom } from './InteractiveBoardZoom';
 
 // Số liệu ban đầu mặc định của từng hình
 const INITIAL_2D_PARAMS = {
@@ -245,6 +246,8 @@ const Shape2DPanel: React.FC = () => {
   const [practiceResult, setPracticeResult] = useState<{ isChecked: boolean; isCorrect: boolean } | null>(null);
 
   const containerRef = useRef<SVGSVGElement>(null);
+  const [canvasZoom, setCanvasZoom] = useState<number>(1);
+  const [isCanvasExpanded, setIsCanvasExpanded] = useState<boolean>(false);
 
   // --- Trạng thái riêng cho Hình tam giác: Người dùng tự kẻ chiều cao + Kéo thả ghép thành Hình chữ nhật ---
   const [isAltitudeDrawn, setIsAltitudeDrawn] = useState(false);
@@ -1341,10 +1344,16 @@ const Shape2DPanel: React.FC = () => {
       <div className="flex-1 p-4 md:p-6 lg:p-8 flex flex-col bg-white overflow-hidden">
         
         {/* BẢNG TƯƠNG TÁC HÌNH HỌC (LƯỚI Ô VUÔNG GIẤY VỞ TOÁN) */}
-        <div className={`w-full ${selectedShape === 'circle' && demoMode === 2 ? 'min-h-[540px]' : 'aspect-[16/10] md:min-h-[460px]'} math-grid-bg rounded-3xl border-2 border-emerald-200 shadow-md board-shadow relative flex flex-col justify-between overflow-hidden`}>
+        <div
+          className={`${
+            isCanvasExpanded
+              ? 'fixed inset-0 z-50 rounded-none border-0 h-screen'
+              : `w-full ${selectedShape === 'circle' && demoMode === 2 ? 'min-h-[540px]' : 'aspect-[16/10] md:min-h-[460px]'} rounded-3xl border-2 border-emerald-200`
+          } math-grid-bg shadow-md board-shadow relative flex flex-col justify-between overflow-hidden`}
+        >
           
           {/* Vùng Canvas chính chứa Header + SVG + Mascot */}
-          <div className="relative flex-1 flex items-center justify-center min-h-[380px]">
+          <div className="relative flex-1 flex items-center justify-center min-h-[380px] overflow-auto">
           
           {/* Header Bảng tương tác */}
           <div className={`absolute top-4 left-4 z-20 flex flex-col gap-1.5 pointer-events-none ${selectedShape === 'circle' ? 'max-w-[52%]' : 'max-w-[70%]'}`}>
@@ -1498,7 +1507,13 @@ const Shape2DPanel: React.FC = () => {
             height="100%" 
             viewBox="0 0 760 460" 
             preserveAspectRatio="xMidYMid meet"
-            className="select-none w-full h-full" 
+            className="select-none transition-all duration-200" 
+            style={{
+              width: `${Math.round(canvasZoom * 100)}%`,
+              height: `${Math.round(canvasZoom * 100)}%`,
+              minWidth: canvasZoom > 1 ? `${Math.round(canvasZoom * 100)}%` : undefined,
+              minHeight: canvasZoom > 1 ? `${Math.round(canvasZoom * 100)}%` : undefined,
+            }}
             onClick={handleCanvasClick}
             onMouseMove={handleMouseMove} 
             onMouseUp={handleMouseUp} 
@@ -2816,6 +2831,18 @@ const Shape2DPanel: React.FC = () => {
             </div>
           )}
 
+          {/* CỤM PHÓNG TO / THU NHỎ BẢNG VẼ Ở GÓC DƯỚI BÊN TRÁI */}
+          <div className="absolute bottom-3 left-3 z-20 pointer-events-auto">
+            <InlineCanvasZoom
+              scale={canvasZoom}
+              onZoomIn={() => setCanvasZoom((z) => Math.min(1.6, Number((z + 0.15).toFixed(2))))}
+              onZoomOut={() => setCanvasZoom((z) => Math.max(0.75, Number((z - 0.15).toFixed(2))))}
+              onReset={() => setCanvasZoom(1)}
+              isExpanded={isCanvasExpanded}
+              onToggleExpand={() => setIsCanvasExpanded((prev) => !prev)}
+            />
+          </div>
+
           {/* NHÂN VẬT ĐỒNG HÀNH Ở GÓC DƯỚI BÊN PHẢI BẢNG */}
           <div className="absolute bottom-3 right-3 z-20 pointer-events-auto">
             <MascotCompanion 
@@ -3019,7 +3046,7 @@ const Shape2DPanel: React.FC = () => {
                   <span className={`w-6 h-6 flex items-center justify-center rounded-md font-black text-xs shrink-0 ${item.color}`}>
                     {item.key}
                   </span>
-                  <span className="text-xs font-bold text-slate-700 truncate">{item.desc}</span>
+                  <span className="text-xs font-bold text-slate-700 leading-snug">{item.desc}</span>
                 </div>
               ))}
             </div>

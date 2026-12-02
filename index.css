@@ -96,3 +96,169 @@ body {
   transform-origin: bottom center;
   animation: waveArm 2s ease-in-out infinite;
 }
+
+/* ================= TV-READABLE INTERACTIVE BOARD TYPOGRAPHY & ZOOM ================= */
+.tv-board-readable {
+  --tv-zoom: 1;
+}
+
+.tv-board-readable :is(.text-\[9px\], .text-\[10px\]):not(.no-tv-scale):not(.no-tv-scale *):not(svg text):not(svg tspan) {
+  font-size: calc(0.84rem * var(--tv-zoom, 1));
+  line-height: 1.35;
+}
+
+.tv-board-readable .text-\[11px\]:not(.no-tv-scale):not(.no-tv-scale *):not(svg text):not(svg tspan) {
+  font-size: calc(0.9rem * var(--tv-zoom, 1));
+  line-height: 1.4;
+}
+
+.tv-board-readable .text-xs:not(.no-tv-scale):not(.no-tv-scale *):not(svg text):not(svg tspan) {
+  font-size: calc(0.975rem * var(--tv-zoom, 1));
+  line-height: 1.45;
+}
+
+.tv-board-readable .text-sm:not(.no-tv-scale):not(.no-tv-scale *):not(svg text):not(svg tspan) {
+  font-size: calc(1.08rem * var(--tv-zoom, 1));
+  line-height: 1.5;
+}
+
+.tv-board-readable .text-base:not(.no-tv-scale):not(.no-tv-scale *):not(svg text):not(svg tspan) {
+  font-size: calc(1.2rem * var(--tv-zoom, 1));
+  line-height: 1.5;
+}
+
+.tv-board-readable .text-lg:not(.no-tv-scale):not(.no-tv-scale *):not(svg text):not(svg tspan) {
+  font-size: calc(1.35rem * var(--tv-zoom, 1));
+  line-height: 1.4;
+}
+
+.tv-board-readable .text-xl:not(.no-tv-scale):not(.no-tv-scale *):not(svg text):not(svg tspan) {
+  font-size: calc(1.55rem * var(--tv-zoom, 1));
+  line-height: 1.35;
+}
+
+.tv-board-readable .text-2xl:not(.no-tv-scale):not(.no-tv-scale *):not(svg text):not(svg tspan) {
+  font-size: calc(1.85rem * var(--tv-zoom, 1));
+  line-height: 1.28;
+}
+
+.tv-board-readable .text-3xl:not(.no-tv-scale):not(.no-tv-scale *):not(svg text):not(svg tspan) {
+  font-size: calc(2.2rem * var(--tv-zoom, 1));
+  line-height: 1.2;
+}
+
+.tv-board-readable .text-4xl:not(.no-tv-scale):not(.no-tv-scale *):not(svg text):not(svg tspan) {
+  font-size: calc(2.65rem * var(--tv-zoom, 1));
+  line-height: 1.15;
+}
+
+.tv-board-readable .text-5xl:not(.no-tv-scale):not(.no-tv-scale *):not(svg text):not(svg tspan) {
+  font-size: calc(3.2rem * var(--tv-zoom, 1));
+  line-height: 1.1;
+}
+
+/* Keep SVG internal badge text proportional to its SVG box */
+.tv-board-readable svg .text-xs {
+  font-size: 0.78rem;
+}
+
+@media (min-width: 640px) {
+  .tv-board-readable .sm\:text-\[10px\]:not(.no-tv-scale):not(.no-tv-scale *) {
+    font-size: calc(0.84rem * var(--tv-zoom, 1));
+    line-height: 1.35;
+  }
+  .tv-board-readable .sm\:text-\[11px\]:not(.no-tv-scale):not(.no-tv-scale *) {
+    font-size: calc(0.9rem * var(--tv-zoom, 1));
+    line-height: 1.4;
+  }
+  .tv-board-readable .sm\:text-xs:not(.no-tv-scale):not(.no-tv-scale *) {
+    font-size: calc(0.975rem * var(--tv-zoom, 1));
+    line-height: 1.45;
+  }
+  .tv-board-readable .sm\:text-sm:not(.no-tv-scale):not(.no-tv-scale *) {
+    font-size: calc(1.08rem * var(--tv-zoom, 1));
+    line-height: 1.5;
+  }
+  .tv-board-readable .sm\:text-base:not(.no-tv-scale):not(.no-tv-scale *) {
+    font-size: calc(1.2rem * var(--tv-zoom, 1));
+    line-height: 1.5;
+  }
+  .tv-board-readable .sm\:text-lg:not(.no-tv-scale):not(.no-tv-scale *) {
+    font-size: calc(1.35rem * var(--tv-zoom, 1));
+    line-height: 1.4;
+  }
+  .tv-board-readable .sm\:text-xl:not(.no-tv-scale):not(.no-tv-scale *) {
+    font-size: calc(1.55rem * var(--tv-zoom, 1));
+    line-height: 1.35;
+  }
+  .tv-board-readable .sm\:text-2xl:not(.no-tv-scale):not(.no-tv-scale *) {
+    font-size: calc(1.85rem * var(--tv-zoom, 1));
+    line-height: 1.28;
+  }
+  .tv-board-readable .sm\:text-3xl:not(.no-tv-scale):not(.no-tv-scale *) {
+    font-size: calc(2.2rem * var(--tv-zoom, 1));
+    line-height: 1.2;
+  }
+  .tv-board-readable .sm\:text-4xl:not(.no-tv-scale):not(.no-tv-scale *) {
+    font-size: calc(2.65rem * var(--tv-zoom, 1));
+    line-height: 1.15;
+  }
+  .tv-board-readable .sm\:text-5xl:not(.no-tv-scale):not(.no-tv-scale *) {
+    font-size: calc(3.2rem * var(--tv-zoom, 1));
+    line-height: 1.1;
+  }
+}
+
+@media (min-width: 768px) {
+  .tv-board-readable .md\:text-xs:not(.no-tv-scale):not(.no-tv-scale *) {
+    font-size: calc(0.975rem * var(--tv-zoom, 1));
+    line-height: 1.45;
+  }
+  .tv-board-readable .md\:text-sm:not(.no-tv-scale):not(.no-tv-scale *) {
+    font-size: calc(1.08rem * var(--tv-zoom, 1));
+    line-height: 1.5;
+  }
+  .tv-board-readable .md\:text-base:not(.no-tv-scale):not(.no-tv-scale *) {
+    font-size: calc(1.2rem * var(--tv-zoom, 1));
+    line-height: 1.5;
+  }
+  .tv-board-readable .md\:text-lg:not(.no-tv-scale):not(.no-tv-scale *) {
+    font-size: calc(1.35rem * var(--tv-zoom, 1));
+    line-height: 1.4;
+  }
+  .tv-board-readable .md\:text-xl:not(.no-tv-scale):not(.no-tv-scale *) {
+    font-size: calc(1.55rem * var(--tv-zoom, 1));
+    line-height: 1.35;
+  }
+  .tv-board-readable .md\:text-2xl:not(.no-tv-scale):not(.no-tv-scale *) {
+    font-size: calc(1.85rem * var(--tv-zoom, 1));
+    line-height: 1.28;
+  }
+  .tv-board-readable .md\:text-3xl:not(.no-tv-scale):not(.no-tv-scale *) {
+    font-size: calc(2.2rem * var(--tv-zoom, 1));
+    line-height: 1.2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .tv-board-readable .lg\:text-sm:not(.no-tv-scale):not(.no-tv-scale *) {
+    font-size: calc(1.08rem * var(--tv-zoom, 1));
+    line-height: 1.5;
+  }
+  .tv-board-readable .lg\:text-base:not(.no-tv-scale):not(.no-tv-scale *) {
+    font-size: calc(1.2rem * var(--tv-zoom, 1));
+    line-height: 1.5;
+  }
+  .tv-board-readable .lg\:text-lg:not(.no-tv-scale):not(.no-tv-scale *) {
+    font-size: calc(1.35rem * var(--tv-zoom, 1));
+    line-height: 1.4;
+  }
+  .tv-board-readable .lg\:text-xl:not(.no-tv-scale):not(.no-tv-scale *) {
+    font-size: calc(1.55rem * var(--tv-zoom, 1));
+    line-height: 1.35;
+  }
+  .tv-board-readable .lg\:text-2xl:not(.no-tv-scale):not(.no-tv-scale *) {
+    font-size: calc(1.85rem * var(--tv-zoom, 1));
+    line-height: 1.28;
+  }
+}

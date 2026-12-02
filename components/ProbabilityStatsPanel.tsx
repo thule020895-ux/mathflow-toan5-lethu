@@ -20,6 +20,7 @@ import {
   EyeOff
 } from 'lucide-react';
 import MascotCompanion from './MascotCompanion';
+import { InlineCanvasZoom } from './InteractiveBoardZoom';
 
 type TabType = 'stats' | 'prob';
 
@@ -52,6 +53,8 @@ export const ProbabilityStatsPanel: React.FC = () => {
   const [userPracticeAns, setUserPracticeAns] = useState<string>('');
   const [practiceResult, setPracticeResult] = useState<{ isChecked: boolean; isCorrect: boolean } | null>(null);
   const [showStatsPercent, setShowStatsPercent] = useState<boolean>(false);
+  const [chartZoom, setChartZoom] = useState<number>(1);
+  const [spinnerZoom, setSpinnerZoom] = useState<number>(1);
 
   // Tính toán số liệu thống kê
   const totalStudents = statsData.reduce((acc, curr) => acc + curr.count, 0);
@@ -206,12 +209,25 @@ export const ProbabilityStatsPanel: React.FC = () => {
             <div className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Biểu đồ hình quạt tròn SVG */}
               <div className="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs flex flex-col items-center justify-between">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 self-start flex items-center gap-1.5">
-                  <PieIcon size={16} className="text-teal-600" />
-                  Biểu đồ hình quạt tròn tỉ lệ tham gia CLB
-                </span>
+                <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                    <PieIcon size={16} className="text-teal-600" />
+                    Biểu đồ hình quạt tròn tỉ lệ tham gia CLB
+                  </span>
+                  <InlineCanvasZoom
+                    scale={chartZoom}
+                    onZoomIn={() => setChartZoom((z) => Math.min(1.5, Number((z + 0.15).toFixed(2))))}
+                    onZoomOut={() => setChartZoom((z) => Math.max(0.85, Number((z - 0.15).toFixed(2))))}
+                    onReset={() => setChartZoom(1)}
+                    min={0.85}
+                    max={1.5}
+                  />
+                </div>
 
-                <div className="w-52 h-52 relative my-2">
+                <div
+                  className="relative my-2 transition-all duration-200"
+                  style={{ width: `${Math.round(208 * chartZoom)}px`, height: `${Math.round(208 * chartZoom)}px` }}
+                >
                   <svg viewBox="0 0 200 200" className="w-full h-full transform -rotate-90">
                     {piePaths.map((slice, i) => (
                       <path
@@ -227,13 +243,13 @@ export const ProbabilityStatsPanel: React.FC = () => {
                 </div>
 
                 {/* Chú giải quạt tròn */}
-                <div className="grid grid-cols-2 gap-2 w-full pt-2 border-t border-slate-100 text-[11px] font-bold">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full pt-2 border-t border-slate-100 text-[11px] font-bold">
                   {piePaths.map((s, idx) => {
                     const hidePct = !isInitialData() && !showStatsPercent && !practiceResult?.isCorrect;
                     return (
-                      <div key={idx} className="flex items-center gap-1.5">
-                        <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: s.color }} />
-                        <span className="truncate">{s.name}: <strong className="font-mono">{hidePct ? '?%' : `${s.percent}%`}</strong></span>
+                      <div key={idx} className="flex items-start gap-1.5">
+                        <span className="w-3 h-3 rounded-full shrink-0 mt-1" style={{ backgroundColor: s.color }} />
+                        <span className="leading-snug">{s.name}: <strong className="font-mono">{hidePct ? '?%' : `${s.percent}%`}</strong></span>
                       </div>
                     );
                   })}
@@ -272,10 +288,10 @@ export const ProbabilityStatsPanel: React.FC = () => {
                           <span>{item.name}</span>
                           <span className="font-mono text-slate-900">{item.count} em ({hidePct ? '?%' : `${pct}%`})</span>
                         </div>
-                        <div className="h-6 w-full bg-slate-100 rounded-xl overflow-hidden p-0.5 border border-slate-200">
+                        <div className="min-h-[2rem] w-full bg-slate-100 rounded-xl overflow-hidden p-0.5 border border-slate-200">
                           <div
-                            className="h-full rounded-lg transition-all duration-500 flex items-center px-2 text-[10px] text-white font-bold"
-                            style={{ width: `${Math.max(15, pct)}%`, backgroundColor: item.color }}
+                            className="min-h-[1.65rem] rounded-lg transition-all duration-500 flex items-center px-2.5 text-[10px] text-white font-bold whitespace-nowrap"
+                            style={{ width: `${Math.max(18, pct)}%`, backgroundColor: item.color }}
                           >
                             {item.count} HS
                           </div>
@@ -523,12 +539,25 @@ export const ProbabilityStatsPanel: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
               {/* Vòng quay may mắn */}
               <div className="md:col-span-6 bg-white p-6 rounded-3xl border border-slate-200 shadow-xs flex flex-col items-center justify-center text-center">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4 flex items-center gap-1.5">
-                  <Dices size={16} className="text-teal-600" />
-                  Mô phỏng vòng quay may mắn (4 ô bằng nhau)
-                </span>
+                <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                    <Dices size={16} className="text-teal-600" />
+                    Mô phỏng vòng quay may mắn (4 ô bằng nhau)
+                  </span>
+                  <InlineCanvasZoom
+                    scale={spinnerZoom}
+                    onZoomIn={() => setSpinnerZoom((z) => Math.min(1.5, Number((z + 0.15).toFixed(2))))}
+                    onZoomOut={() => setSpinnerZoom((z) => Math.max(0.85, Number((z - 0.15).toFixed(2))))}
+                    onReset={() => setSpinnerZoom(1)}
+                    min={0.85}
+                    max={1.5}
+                  />
+                </div>
 
-                <div className="relative w-56 h-56 my-4 flex items-center justify-center">
+                <div
+                  className="relative my-4 flex items-center justify-center transition-all duration-200"
+                  style={{ width: `${Math.round(224 * spinnerZoom)}px`, height: `${Math.round(224 * spinnerZoom)}px` }}
+                >
                   {/* Kim chỉ */}
                   <div className="absolute -top-3 z-20 w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[20px] border-t-slate-900 drop-shadow-md" />
 

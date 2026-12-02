@@ -25,6 +25,7 @@ import {
 import confetti from 'canvas-confetti';
 import { QUESTION_SETS } from './conquerAdvancedSets';
 import { ConquerIllustration } from './ConquerIllustrations';
+import { InlineCanvasZoom } from './InteractiveBoardZoom';
 
 const renderTextWithSup = (text: string) => {
   const parts = text.split(/(cm²|dm²|m²|cm³|dm³|m³)/g);
@@ -56,6 +57,8 @@ export const ConquerPanel: React.FC = () => {
   const [showHint, setShowHint] = useState<boolean>(false);
   const [completedSets, setCompletedSets] = useState<{ [setId: string]: { correct: number; total: number } }>({});
   const [completed, setCompleted] = useState<boolean>(false);
+  const [diagramZoom, setDiagramZoom] = useState<number>(1);
+  const [isDiagramExpanded, setIsDiagramExpanded] = useState<boolean>(false);
 
   const activeSet = QUESTION_SETS.find(s => s.id === selectedSetId) || QUESTION_SETS[0];
   const currentQ = activeSet.questions[currentQuestionIndex];
@@ -284,7 +287,7 @@ export const ConquerPanel: React.FC = () => {
                 <button
                   key={idx}
                   onClick={() => handleJumpToQuestion(idx)}
-                  className={`w-7 h-7 rounded-lg text-xs font-bold border transition-all flex items-center justify-center cursor-pointer ${dotStyle} ${
+                  className={`min-w-[2.1rem] h-8 px-1.5 rounded-lg text-xs font-bold border transition-all flex items-center justify-center cursor-pointer ${dotStyle} ${
                     isCurrent ? 'ring-2 ring-amber-400' : ''
                   }`}
                   title={`Câu ${idx + 1}`}
@@ -324,8 +327,42 @@ export const ConquerPanel: React.FC = () => {
               <div className="lg:col-span-5 flex flex-col gap-2 shrink-0">
                 
                 {/* Visual Diagram Frame */}
-                <div className="rounded-2xl border-2 border-slate-700 overflow-hidden shadow-inner bg-slate-950">
-                  <ConquerIllustration svgType={currentQ.svgType} svgData={currentQ.svgData} />
+                <div
+                  className={`${
+                    isDiagramExpanded
+                      ? 'fixed inset-0 z-50 rounded-none border-0 p-6 flex flex-col justify-center items-center bg-slate-950'
+                      : 'rounded-2xl border-2 border-slate-700 bg-slate-950 relative'
+                  } overflow-hidden shadow-inner`}
+                >
+                  <div className="flex items-center justify-between gap-2 px-2.5 py-2 bg-slate-900/95 border-b border-slate-800 w-full">
+                    <span className="text-[11px] font-extrabold text-amber-300 uppercase tracking-wide no-tv-scale">
+                      Hình minh họa
+                    </span>
+                    <InlineCanvasZoom
+                      scale={diagramZoom}
+                      onZoomIn={() => setDiagramZoom((z) => Math.min(1.6, Number((z + 0.15).toFixed(2))))}
+                      onZoomOut={() => setDiagramZoom((z) => Math.max(0.85, Number((z - 0.15).toFixed(2))))}
+                      onReset={() => setDiagramZoom(1)}
+                      min={0.85}
+                      isExpanded={isDiagramExpanded}
+                      onToggleExpand={() => setIsDiagramExpanded((prev) => !prev)}
+                      className="!shadow-sm border-slate-600"
+                    />
+                  </div>
+                  <div className={`overflow-auto w-full ${isDiagramExpanded ? 'flex-1 flex items-center justify-center p-4' : ''}`}>
+                    <div
+                      className="transition-all duration-200 mx-auto"
+                      style={{
+                        width: isDiagramExpanded
+                          ? `${Math.round(Math.min(720, 520 * diagramZoom))}px`
+                          : diagramZoom > 1
+                            ? `${Math.round(diagramZoom * 100)}%`
+                            : '100%',
+                      }}
+                    >
+                      <ConquerIllustration svgType={currentQ.svgType} svgData={currentQ.svgData} />
+                    </div>
+                  </div>
                 </div>
 
                 {/* Gợi ý tư duy dạng toggle gọn gàng */}

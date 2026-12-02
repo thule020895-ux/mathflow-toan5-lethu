@@ -244,10 +244,10 @@ export const RatioFractionPanel: React.FC<RatioFractionPanelProps> = ({ initialS
               <>
                 {/* Số bé */}
                 <div className="flex items-center gap-3">
-                  <span className="w-16 sm:w-20 text-xs font-black text-slate-700 shrink-0">Số bé:</span>
-                  <div className="flex gap-1.5">
+                  <span className="w-24 sm:w-28 text-xs font-black text-slate-700 shrink-0">Số bé:</span>
+                  <div className="flex flex-wrap gap-1.5">
                     {Array.from({ length: sumRatioData.numPart }).map((_, i) => (
-                      <div key={i} className="h-8 w-12 sm:w-16 bg-amber-400 rounded-lg border border-amber-500 shadow-xs flex items-center justify-center text-[10px] font-bold text-slate-800">
+                      <div key={i} className="min-h-[2.5rem] min-w-[4rem] sm:min-w-[5rem] px-2 bg-amber-400 rounded-lg border border-amber-500 shadow-xs flex items-center justify-center text-[10px] font-bold text-slate-800 whitespace-nowrap">
                         1 phần
                       </div>
                     ))}
@@ -255,16 +255,16 @@ export const RatioFractionPanel: React.FC<RatioFractionPanelProps> = ({ initialS
                 </div>
                 {/* Số lớn */}
                 <div className="flex items-center gap-3">
-                  <span className="w-16 sm:w-20 text-xs font-black text-slate-700 shrink-0">Số lớn:</span>
-                  <div className="flex gap-1.5">
+                  <span className="w-24 sm:w-28 text-xs font-black text-slate-700 shrink-0">Số lớn:</span>
+                  <div className="flex flex-wrap gap-1.5">
                     {Array.from({ length: sumRatioData.denPart }).map((_, i) => (
-                      <div key={i} className="h-8 w-12 sm:w-16 bg-purple-500 rounded-lg border border-purple-600 shadow-xs flex items-center justify-center text-[10px] font-bold text-white">
+                      <div key={i} className="min-h-[2.5rem] min-w-[4rem] sm:min-w-[5rem] px-2 bg-purple-500 rounded-lg border border-purple-600 shadow-xs flex items-center justify-center text-[10px] font-bold text-white whitespace-nowrap">
                         1 phần
                       </div>
                     ))}
                   </div>
                 </div>
-                <div className="pt-2 border-t border-slate-200 flex justify-between text-xs font-bold text-purple-900">
+                <div className="pt-2 border-t border-slate-200 flex flex-wrap justify-between gap-2 text-xs font-bold text-purple-900">
                   <span>Tổng số phần bằng nhau: {sumRatioData.numPart} + {sumRatioData.denPart} = {sumTotalParts} phần</span>
                   <span>Tổng giá trị = {sumRatioData.sum}</span>
                 </div>
@@ -275,10 +275,10 @@ export const RatioFractionPanel: React.FC<RatioFractionPanelProps> = ({ initialS
               <>
                 {/* Số bé */}
                 <div className="flex items-center gap-3">
-                  <span className="w-16 sm:w-20 text-xs font-black text-slate-700 shrink-0">Số bé:</span>
-                  <div className="flex gap-1.5">
+                  <span className="w-24 sm:w-28 text-xs font-black text-slate-700 shrink-0">Số bé:</span>
+                  <div className="flex flex-wrap gap-1.5">
                     {Array.from({ length: diffRatioData.numPart }).map((_, i) => (
-                      <div key={i} className="h-8 w-12 sm:w-16 bg-amber-400 rounded-lg border border-amber-500 shadow-xs flex items-center justify-center text-[10px] font-bold text-slate-800">
+                      <div key={i} className="min-h-[2.5rem] min-w-[4rem] sm:min-w-[5rem] px-2 bg-amber-400 rounded-lg border border-amber-500 shadow-xs flex items-center justify-center text-[10px] font-bold text-slate-800 whitespace-nowrap">
                         1 phần
                       </div>
                     ))}
@@ -286,12 +286,12 @@ export const RatioFractionPanel: React.FC<RatioFractionPanelProps> = ({ initialS
                 </div>
                 {/* Số lớn */}
                 <div className="flex items-center gap-3">
-                  <span className="w-16 sm:w-20 text-xs font-black text-slate-700 shrink-0">Số lớn:</span>
-                  <div className="flex gap-1.5">
+                  <span className="w-24 sm:w-28 text-xs font-black text-slate-700 shrink-0">Số lớn:</span>
+                  <div className="flex flex-wrap gap-1.5">
                     {Array.from({ length: diffRatioData.denPart }).map((_, i) => {
                       const isExtra = i >= diffRatioData.numPart;
                       return (
-                        <div key={i} className={`h-8 w-12 sm:w-16 rounded-lg border shadow-xs flex items-center justify-center text-[10px] font-bold ${
+                        <div key={i} className={`min-h-[2.5rem] min-w-[4rem] sm:min-w-[5rem] px-2 rounded-lg border shadow-xs flex items-center justify-center text-[10px] font-bold whitespace-nowrap ${
                           isExtra 
                             ? 'bg-rose-400 border-rose-500 text-white animate-pulse' 
                             : 'bg-purple-500 border-purple-600 text-white'
@@ -302,7 +302,7 @@ export const RatioFractionPanel: React.FC<RatioFractionPanelProps> = ({ initialS
                     })}
                   </div>
                 </div>
-                <div className="pt-2 border-t border-slate-200 flex justify-between text-xs font-bold text-rose-900">
+                <div className="pt-2 border-t border-slate-200 flex flex-wrap justify-between gap-2 text-xs font-bold text-rose-900">
                   <span>Hiệu số phần bằng nhau: {diffRatioData.denPart} - {diffRatioData.numPart} = {diffTotalParts} phần</span>
                   <span>Hiệu giá trị (phần hơn màu đỏ) = {diffRatioData.diff}</span>
                 </div>
@@ -312,12 +312,12 @@ export const RatioFractionPanel: React.FC<RatioFractionPanelProps> = ({ initialS
             {subMode === 'fraction_of_num' && (
               <>
                 <div className="flex items-center gap-3">
-                  <span className="w-16 sm:w-20 text-xs font-black text-slate-700 shrink-0">Số {fracData.total}:</span>
+                  <span className="w-24 sm:w-28 text-xs font-black text-slate-700 shrink-0">Số {fracData.total}:</span>
                   <div className="flex gap-1.5 flex-wrap">
                     {Array.from({ length: fracData.denominator }).map((_, i) => {
                       const isTaken = i < fracData.numerator;
                       return (
-                        <div key={i} className={`h-9 w-14 sm:w-16 rounded-xl border-2 flex flex-col items-center justify-center text-[10px] font-bold ${
+                        <div key={i} className={`min-h-[2.75rem] min-w-[4.25rem] sm:min-w-[5rem] px-2 py-1 rounded-xl border-2 flex flex-col items-center justify-center text-[10px] font-bold ${
                           isTaken 
                             ? 'bg-emerald-500 border-emerald-600 text-white shadow-xs' 
                             : 'bg-slate-200 border-slate-300 text-slate-600'

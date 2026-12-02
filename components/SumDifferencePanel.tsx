@@ -154,16 +154,16 @@ export const SumDifferencePanel: React.FC = () => {
           <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-4">
             {/* Đoạn thẳng số lớn */}
             <div className="flex items-center gap-3">
-              <span className="w-16 sm:w-20 text-xs font-black text-slate-700 shrink-0">
+              <span className="w-24 sm:w-28 text-xs font-black text-slate-700 shrink-0">
                 Số lớn:
               </span>
               <div className="flex-1 flex items-center">
                 <div 
-                  className="h-8 bg-indigo-500 text-white font-bold text-xs flex items-center justify-between px-3 rounded-xl shadow-xs transition-all duration-300 relative"
+                  className="min-h-[2.5rem] py-1 bg-indigo-500 text-white font-bold text-xs flex items-center justify-between gap-2 px-3 rounded-xl shadow-xs transition-all duration-300 relative"
                   style={{ width: `${largerPercent}%` }}
                 >
                   <span>{canSeeValues ? correctLarger : 'Số lớn = ?'}</span>
-                  <span className="text-[10px] bg-indigo-700/80 px-2 py-0.5 rounded-md">
+                  <span className="text-[10px] bg-indigo-700/80 px-2 py-0.5 rounded-md whitespace-nowrap">
                     Chênh lệch: +{diff}
                   </span>
                 </div>
@@ -172,22 +172,22 @@ export const SumDifferencePanel: React.FC = () => {
 
             {/* Đoạn thẳng số bé */}
             <div className="flex items-center gap-3">
-              <span className="w-16 sm:w-20 text-xs font-black text-slate-700 shrink-0">
+              <span className="w-24 sm:w-28 text-xs font-black text-slate-700 shrink-0">
                 Số bé:
               </span>
               <div className="flex-1 flex items-center gap-2">
                 <div 
-                  className="h-8 bg-emerald-500 text-white font-bold text-xs flex items-center justify-start px-3 rounded-xl shadow-xs transition-all duration-300"
+                  className="min-h-[2.5rem] py-1 bg-emerald-500 text-white font-bold text-xs flex items-center justify-start px-3 rounded-xl shadow-xs transition-all duration-300"
                   style={{ width: `${smallerPercent}%` }}
                 >
                   <span>{canSeeValues ? correctSmaller : 'Số bé = ?'}</span>
                 </div>
                 {/* Đoạn chênh lệch nét đứt */}
                 <div 
-                  className="h-8 border-2 border-dashed border-rose-400 bg-rose-50 text-rose-700 font-bold text-xs flex items-center justify-center px-2 rounded-xl"
+                  className="min-h-[2.5rem] py-1 border-2 border-dashed border-rose-400 bg-rose-50 text-rose-700 font-bold text-xs flex items-center justify-center px-2 rounded-xl"
                   style={{ width: `${100 - smallerPercent}%` }}
                 >
-                  <span className="text-[11px] font-black">Hiệu: {diff}</span>
+                  <span className="text-[11px] font-black whitespace-nowrap">Hiệu: {diff}</span>
                 </div>
               </div>
             </div>

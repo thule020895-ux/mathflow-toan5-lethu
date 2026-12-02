@@ -191,9 +191,9 @@ export const PercentagePanel: React.FC = () => {
               </div>
 
               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
-                <div className="w-full bg-slate-200 h-8 rounded-xl overflow-hidden relative border border-slate-300">
+                <div className="w-full bg-slate-200 h-10 rounded-xl overflow-hidden relative border border-slate-300">
                   <div 
-                    className={`h-full flex items-center justify-end pr-2 text-white font-black text-xs transition-all duration-500 ${
+                    className={`h-full flex items-center justify-end pr-2.5 text-white font-black text-xs transition-all duration-500 ${
                       isRateHidden ? 'bg-gradient-to-r from-amber-400 to-orange-400' : 'bg-gradient-to-r from-rose-500 to-amber-500'
                     }`}
                     style={{ width: isRateHidden ? '50%' : `${visualPercent}%` }}

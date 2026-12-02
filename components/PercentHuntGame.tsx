@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft,
@@ -13,7 +13,8 @@ import {
   VolumeX,
   Dices,
   BookOpen,
-  Sparkles
+  Sparkles,
+  Timer
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import PercentHuntIllustration from './PercentHuntIllustrations';
@@ -29,6 +30,13 @@ interface PercentHuntGameProps {
 }
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
+const TOTAL_TIME_SECONDS = 144; // Tương ứng 4 câu (36 giây/câu, tỉ lệ với 10 câu trong 6 phút)
+
+const formatCountdown = (seconds: number): string => {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+};
 
 function createPresetSession(): PercentHuntScenario[] {
   return PRESET_PERCENT_HUNT_SCENARIOS.map((item) => ({
@@ -53,8 +61,17 @@ export const PercentHuntGame: React.FC<PercentHuntGameProps> = ({ onBack }) => {
   const [firstTryHits, setFirstTryHits] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [timeLeft, setTimeLeft] = useState(TOTAL_TIME_SECONDS);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
+
+  useEffect(() => {
+    if (isFinished || isRandomMode || isSolved || timeLeft <= 0) return;
+    const timer = setInterval(() => {
+      setTimeLeft((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [isFinished, isRandomMode, isSolved, timeLeft]);
 
   const getAudioContext = useCallback((): AudioContext | null => {
     if (!soundEnabled || typeof window === 'undefined') return null;
@@ -217,6 +234,7 @@ export const PercentHuntGame: React.FC<PercentHuntGameProps> = ({ onBack }) => {
     setScore(0);
     setFirstTryHits(0);
     setIsFinished(false);
+    setTimeLeft(TOTAL_TIME_SECONDS);
     resetQuestionUi();
   };
 
@@ -251,7 +269,7 @@ export const PercentHuntGame: React.FC<PercentHuntGameProps> = ({ onBack }) => {
               XUẤT SẮC LẮM CÁC EM ƠI!
             </h2>
             <p className="text-base sm:text-lg text-slate-600 font-semibold max-w-xl mx-auto">
-              Cả lớp đã chinh phục trọn vẹn 4 mức độ từ cơ bản đến vận dụng 2 bước tính.
+              Cả lớp đã chinh phục trọn vẹn 4 tình huống theo tỉ lệ 2 Nhận biết · 1 Thông hiểu · 1 Vận dụng.
             </p>
           </div>
 
@@ -361,6 +379,24 @@ export const PercentHuntGame: React.FC<PercentHuntGameProps> = ({ onBack }) => {
           </div>
 
           <div className="flex items-center gap-3 sm:gap-4">
+            {!isRandomMode && (
+              <div className="bg-white/15 border border-white/25 rounded-2xl px-3.5 py-1.5 text-center">
+                <div className="text-[11px] font-bold text-teal-100 uppercase">Thời gian</div>
+                <div
+                  className={`flex items-center gap-1.5 text-lg sm:text-2xl font-black tabular-nums leading-none ${
+                    timeLeft === 0
+                      ? 'text-rose-300'
+                      : timeLeft <= 20
+                      ? 'text-amber-300 animate-pulse'
+                      : 'text-white'
+                  }`}
+                >
+                  <Timer size={18} />
+                  <span>{formatCountdown(timeLeft)}</span>
+                </div>
+              </div>
+            )}
+
             <button
               type="button"
               onClick={() => setSoundEnabled((prev) => !prev)}
@@ -404,14 +440,23 @@ export const PercentHuntGame: React.FC<PercentHuntGameProps> = ({ onBack }) => {
             <div className="bg-white rounded-3xl border-2 border-teal-200/90 shadow-md p-5 sm:p-7 space-y-4">
               {/* Metadata gọn gàng không dùng pill thừa */}
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/80">
-                <div className="flex items-center gap-2 text-sm sm:text-base font-black text-teal-800">
+                <div className="flex flex-wrap items-center gap-2.5 text-sm sm:text-base font-black text-teal-800">
                   <span>
                     {isRandomMode
                       ? `Tình huống mở rộng #${randomCount}`
                       : `Tình huống ${currentIdx + 1} / ${scenarios.length}`}
                   </span>
-                  <span aria-hidden="true" className="text-slate-400">·</span>
-                  <span className="text-orange-600">{activeScenario.levelTitle}</span>
+                  <span
+                    className={`px-3 py-0.5 rounded-xl text-xs sm:text-sm font-black border ${
+                      activeScenario.cognitiveLevel === 'Nhận biết'
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                        : activeScenario.cognitiveLevel === 'Thông hiểu'
+                        ? 'bg-sky-50 text-sky-800 border-sky-200'
+                        : 'bg-amber-50 text-amber-800 border-amber-200'
+                    }`}
+                  >
+                    {activeScenario.levelTitle}
+                  </span>
                 </div>
 
                 {isRandomMode && (
