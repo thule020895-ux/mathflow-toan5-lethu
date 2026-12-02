@@ -14,12 +14,15 @@ import {
   Star,
   NotebookPen,
   Sparkles,
-  Layers
+  Layers,
+  Volume2,
+  VolumeX
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import MascotCompanion from './MascotCompanion';
 import PracticeIllustration from './PracticeIllustrations';
 import PracticeScratchpad from './PracticeScratchpad';
+import { playCorrectSound, playWrongSound } from './gameSoundEffects';
 import {
   QUESTION_BANK,
   PRACTICE_SETS,
@@ -93,6 +96,7 @@ const QuizPanel: React.FC = () => {
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [showMethodHint, setShowMethodHint] = useState(false);
   const [showScratchpad, setShowScratchpad] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
 
   const [sessionCorrect, setSessionCorrect] = useState(0);
   const [sessionAnswered, setSessionAnswered] = useState(0);
@@ -172,6 +176,7 @@ const QuizPanel: React.FC = () => {
     setSessionAnswered((prev) => prev + 1);
 
     if (isCorrect) {
+      playCorrectSound(soundEnabled);
       setSessionCorrect((prev) => prev + 1);
       if (!solvedIds[currentQ.id]) {
         setSolvedIds((prev) => ({ ...prev, [currentQ.id]: true }));
@@ -180,6 +185,9 @@ const QuizPanel: React.FC = () => {
           [activeDomain.id]: prev[activeDomain.id] + 10
         }));
       }
+    } else {
+      playWrongSound(soundEnabled);
+      setShowMethodHint(true);
     }
   };
 
@@ -399,6 +407,16 @@ const QuizPanel: React.FC = () => {
             >
               Bộ đề {activeSet.setNumber}: {activeSet.title}
             </span>
+
+            <button
+              type="button"
+              onClick={() => setSoundEnabled((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 bg-white hover:bg-slate-100 px-3 py-1.5 min-h-[40px] rounded-xl border border-slate-200 text-xs font-extrabold text-slate-700 shadow-sm cursor-pointer transition-colors"
+              title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            >
+              {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+              <span className="hidden sm:inline">{soundEnabled ? 'Âm thanh' : 'Đã tắt'}</span>
+            </button>
 
             <div className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 min-h-[40px] rounded-xl border border-amber-300 text-xs sm:text-sm font-black text-slate-800 tabular-nums shadow-sm">
               <Star size={15} className="text-amber-500" fill="currentColor" />

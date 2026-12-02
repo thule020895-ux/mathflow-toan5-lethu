@@ -20,8 +20,12 @@ import {
   RefreshCw,
   Award,
   ArrowLeft,
+  Volume2,
+  VolumeX,
+  Lightbulb,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { playCorrectSound, playWrongSound } from './gameSoundEffects';
 import {
   collection,
   addDoc,
@@ -199,6 +203,7 @@ const GoldenBellGame: React.FC = () => {
 
   // Lưu ảnh Giấy chứng nhận
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  const [soundEnabled, setSoundEnabled] = useState(true);
 
   const { user, openLoginModal } = useFirebase();
 
@@ -450,6 +455,7 @@ const GoldenBellGame: React.FC = () => {
     }
 
     if (isCorrect) {
+      playCorrectSound(soundEnabled);
       const gained = starActiveForCurrent ? 20 : 10;
       const updatedScore = roundScore + gained;
       setRoundScore(updatedScore);
@@ -476,6 +482,7 @@ const GoldenBellGame: React.FC = () => {
         advanceToNextQuestion(updatedScore);
       }, currentQ.explanation ? 1900 : 1350);
     } else {
+      playWrongSound(soundEnabled);
       setWrongCount((prev) => prev + 1);
       setOutcomes((prev) => {
         const next = [...prev];
@@ -484,13 +491,13 @@ const GoldenBellGame: React.FC = () => {
       });
 
       if (!rescueUsed) {
-        // Mở Câu hỏi Giải cứu 10 giây thay vì dừng ngay
+        // Mở Câu hỏi Giải cứu 10 giây thay vì dừng ngay (hiển thị gợi ý trước khi giải cứu)
         setShowFeedback('wrong');
-        setFeedbackDetail('Chưa chính xác! Chuẩn bị mở Câu hỏi Giải cứu...');
+        setFeedbackDetail('Chưa chính xác! Xem nhanh gợi ý rồi chuẩn bị Câu hỏi Giải cứu...');
         transitionTimeoutRef.current = setTimeout(() => {
           setShowFeedback(null);
           openRescueChallenge();
-        }, 1100);
+        }, 1700);
       } else {
         const rightText =
           currentQ.type === 'boolean'
@@ -506,7 +513,7 @@ const GoldenBellGame: React.FC = () => {
         );
         transitionTimeoutRef.current = setTimeout(() => {
           finishGame(roundScore, currentQuestionIndex + 1);
-        }, currentQ.explanation ? 2300 : 1600);
+        }, currentQ.explanation ? 2400 : 1700);
       }
     }
   };
@@ -517,6 +524,7 @@ const GoldenBellGame: React.FC = () => {
     setRescueUsed(true);
 
     if (isSuccess) {
+      playCorrectSound(soundEnabled);
       setRescueResult('success');
       setOutcomes((prev) => {
         const next = [...prev];
@@ -534,6 +542,7 @@ const GoldenBellGame: React.FC = () => {
         advanceToNextQuestion(roundScore);
       }, 1300);
     } else {
+      playWrongSound(soundEnabled);
       setRescueResult('fail');
       transitionTimeoutRef.current = setTimeout(() => {
         setRescueModalOpen(false);
@@ -900,7 +909,16 @@ const GoldenBellGame: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 sm:gap-5">
+                <div className="flex items-center gap-3 sm:gap-4">
+                  <button
+                    type="button"
+                    onClick={() => setSoundEnabled((prev) => !prev)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition-colors cursor-pointer"
+                    title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+                  >
+                    {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
+                    <span className="hidden sm:inline">{soundEnabled ? 'Âm thanh' : 'Đã tắt'}</span>
+                  </button>
                   <div className="flex items-center gap-1.5 text-sm font-extrabold text-emerald-700 tabular-nums">
                     <CheckCircle2 className="text-emerald-500" size={18} />
                     <span>{correctCount} đúng</span>
@@ -1074,6 +1092,15 @@ const GoldenBellGame: React.FC = () => {
                             <p className="text-sm font-bold text-slate-700 max-w-lg leading-relaxed">
                               {renderFormattedMathText(feedbackDetail)}
                             </p>
+                          )}
+                          {showFeedback === 'wrong' && currentQ.hint && (
+                            <div className="mt-1 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 text-left max-w-lg w-full flex items-start gap-2">
+                              <Lightbulb size={17} className="text-amber-600 shrink-0 mt-0.5" />
+                              <p className="text-xs sm:text-sm font-bold text-amber-950 leading-relaxed">
+                                <span className="font-black">Gợi ý: </span>
+                                {renderFormattedMathText(currentQ.hint)}
+                              </p>
+                            </div>
                           )}
                         </motion.div>
                       </motion.div>

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft,
@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import PercentHuntIllustration from './PercentHuntIllustrations';
+import { playApplauseSound, playWrongSound } from './gameSoundEffects';
 import {
   PercentHuntScenario,
   PRESET_PERCENT_HUNT_SCENARIOS,
@@ -63,8 +64,6 @@ export const PercentHuntGame: React.FC<PercentHuntGameProps> = ({ onBack }) => {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [timeLeft, setTimeLeft] = useState(TOTAL_TIME_SECONDS);
 
-  const audioCtxRef = useRef<AudioContext | null>(null);
-
   useEffect(() => {
     if (isFinished || isRandomMode || isSolved || timeLeft <= 0) return;
     const timer = setInterval(() => {
@@ -72,101 +71,6 @@ export const PercentHuntGame: React.FC<PercentHuntGameProps> = ({ onBack }) => {
     }, 1000);
     return () => clearInterval(timer);
   }, [isFinished, isRandomMode, isSolved, timeLeft]);
-
-  const getAudioContext = useCallback((): AudioContext | null => {
-    if (!soundEnabled || typeof window === 'undefined') return null;
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return null;
-    if (!audioCtxRef.current) {
-      audioCtxRef.current = new AudioCtx();
-    }
-    if (audioCtxRef.current.state === 'suspended') {
-      audioCtxRef.current.resume().catch(() => {});
-    }
-    return audioCtxRef.current;
-  }, [soundEnabled]);
-
-  // Âm thanh vỗ tay vui nhộn + chuông chúc mừng (Web Audio API)
-  const playApplauseSound = useCallback(() => {
-    const ctx = getAudioContext();
-    if (!ctx) return;
-
-    const now = ctx.currentTime;
-
-    // 1. Chuỗi nốt vui tươi (C5 - E5 - G5 - C6)
-    const notes = [523.25, 659.25, 783.99, 1046.5];
-    notes.forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, now + idx * 0.075);
-
-      gain.gain.setValueAtTime(0.001, now + idx * 0.075);
-      gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.075 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.075 + 0.35);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + idx * 0.075);
-      osc.stop(now + idx * 0.075 + 0.38);
-    });
-
-    // 2. Tạo tiếng vỗ tay rộn ràng từ nhiều tiếng vỗ ngắn chồng lớp
-    const bufferSize = Math.floor(ctx.sampleRate * 0.09);
-    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const channelData = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      channelData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
-    }
-
-    const totalClaps = 22;
-    for (let c = 0; c < totalClaps; c++) {
-      const startOffset = 0.04 + (c / totalClaps) * 1.15 + Math.random() * 0.05;
-      const src = ctx.createBufferSource();
-      src.buffer = noiseBuffer;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(950 + Math.random() * 1100, now + startOffset);
-      filter.Q.setValueAtTime(1.6 + Math.random() * 1.2, now + startOffset);
-
-      const clapGain = ctx.createGain();
-      const peak = 0.14 + Math.random() * 0.12;
-      clapGain.gain.setValueAtTime(peak, now + startOffset);
-      clapGain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + 0.085);
-
-      src.connect(filter);
-      filter.connect(clapGain);
-      clapGain.connect(ctx.destination);
-      src.start(now + startOffset);
-    }
-  }, [getAudioContext]);
-
-  // Âm thanh nhắc nhở nhẹ nhàng khi chọn sai (Web Audio API)
-  const playGentleReminderSound = useCallback(() => {
-    const ctx = getAudioContext();
-    if (!ctx) return;
-
-    const now = ctx.currentTime;
-    const tones = [329.63, 261.63]; // E4 -> C4 êm dịu
-    tones.forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now + i * 0.13);
-
-      gain.gain.setValueAtTime(0.001, now + i * 0.13);
-      gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.13 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.13 + 0.22);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + i * 0.13);
-      osc.stop(now + i * 0.13 + 0.25);
-    });
-  }, [getAudioContext]);
 
   const activeScenario = isRandomMode ? randomScenario : scenarios[currentIdx];
 
@@ -188,7 +92,7 @@ export const PercentHuntGame: React.FC<PercentHuntGameProps> = ({ onBack }) => {
         setFirstTryHits((prev) => prev + 1);
       }
 
-      playApplauseSound();
+      playApplauseSound(soundEnabled);
       confetti({
         particleCount: 55,
         spread: 65,
@@ -196,9 +100,10 @@ export const PercentHuntGame: React.FC<PercentHuntGameProps> = ({ onBack }) => {
         colors: ['#10b981', '#0d9488', '#f59e0b', '#fbbf24']
       });
     } else {
-      playGentleReminderSound();
+      playWrongSound(soundEnabled);
       setWrongOptions((prev) => [...prev, option]);
       setShakingOption(option);
+      setShowFormulaHint(true);
       setTimeout(() => {
         setShakingOption((curr) => (curr === option ? null : curr));
       }, 450);

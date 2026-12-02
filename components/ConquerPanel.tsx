@@ -20,12 +20,15 @@ import {
   Shapes,
   Maximize2,
   Check,
-  GraduationCap
+  GraduationCap,
+  Volume2,
+  VolumeX
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { QUESTION_SETS } from './conquerAdvancedSets';
 import { ConquerIllustration } from './ConquerIllustrations';
 import { InlineCanvasZoom } from './InteractiveBoardZoom';
+import { playCorrectSound, playWrongSound } from './gameSoundEffects';
 
 const renderTextWithSup = (text: string) => {
   const parts = text.split(/(cm²|dm²|m²|cm³|dm³|m³)/g);
@@ -59,6 +62,7 @@ export const ConquerPanel: React.FC = () => {
   const [completed, setCompleted] = useState<boolean>(false);
   const [diagramZoom, setDiagramZoom] = useState<number>(1);
   const [isDiagramExpanded, setIsDiagramExpanded] = useState<boolean>(false);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
 
   const activeSet = QUESTION_SETS.find(s => s.id === selectedSetId) || QUESTION_SETS[0];
   const currentQ = activeSet.questions[currentQuestionIndex];
@@ -80,11 +84,15 @@ export const ConquerPanel: React.FC = () => {
 
     const isCorrect = index === currentQ.correctIndex;
     if (isCorrect) {
+      playCorrectSound(soundEnabled);
       confetti({
         particleCount: 50,
         spread: 60,
         origin: { y: 0.7 }
       });
+    } else {
+      playWrongSound(soundEnabled);
+      setShowHint(true);
     }
   };
 
@@ -298,17 +306,29 @@ export const ConquerPanel: React.FC = () => {
             })}
           </div>
 
-          {/* Điểm & Số câu đúng */}
-          <div className="flex items-center gap-2 bg-amber-50/70 px-3 py-1 rounded-xl border border-amber-300/80 text-xs font-black">
-            <span className="text-amber-800 flex items-center gap-1">
-              <Award size={14} className="text-amber-600" />
-              {correctCount * 10} điểm
-            </span>
-            <span className="text-slate-300">|</span>
-            <span className="text-emerald-700 flex items-center gap-1">
-              <CheckCircle2 size={14} className="text-emerald-600" />
-              {correctCount}/{totalQuestions}
-            </span>
+          {/* Âm thanh + Điểm & Số câu đúng */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSoundEnabled((prev) => !prev)}
+              className="flex items-center gap-1.5 bg-slate-100 hover:bg-amber-100 text-slate-700 px-2.5 py-1 rounded-xl border border-slate-300 text-xs font-extrabold cursor-pointer transition-colors"
+              title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            >
+              {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+              <span className="hidden md:inline">{soundEnabled ? 'Âm thanh' : 'Tắt tiếng'}</span>
+            </button>
+
+            <div className="flex items-center gap-2 bg-amber-50/70 px-3 py-1 rounded-xl border border-amber-300/80 text-xs font-black">
+              <span className="text-amber-800 flex items-center gap-1">
+                <Award size={14} className="text-amber-600" />
+                {correctCount * 10} điểm
+              </span>
+              <span className="text-slate-300">|</span>
+              <span className="text-emerald-700 flex items-center gap-1">
+                <CheckCircle2 size={14} className="text-emerald-600" />
+                {correctCount}/{totalQuestions}
+              </span>
+            </div>
           </div>
 
         </div>
