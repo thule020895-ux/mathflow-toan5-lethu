@@ -1,7 +1,11 @@
 import { ConquerSvgData, ConquerSvgType } from './ConquerIllustrations';
+import { QUESTION_SETS_PART2 } from './conquerAdvancedSetsPart2';
+
+export type ConquerQuestionLevel = 'Nhận biết' | 'Thông hiểu' | 'Vận dụng';
 
 export interface AdvancedQuestion {
   id: number;
+  level?: ConquerQuestionLevel;
   title: string;
   question: string;
   options: string[];
@@ -24,7 +28,7 @@ export interface QuestionSet {
   questions: AdvancedQuestion[];
 }
 
-export const QUESTION_SETS: QuestionSet[] = [
+const QUESTION_SETS_PART1: QuestionSet[] = [
   // ==================== ĐỀ 01: TỈ SỐ DIỆN TÍCH TAM GIÁC (10 CÂU) ====================
   {
     id: 'set-1',
@@ -1844,4 +1848,9 @@ export const QUESTION_SETS: QuestionSet[] = [
       }
     ]
   }
+];
+
+export const QUESTION_SETS: QuestionSet[] = [
+  ...QUESTION_SETS_PART1,
+  ...QUESTION_SETS_PART2
 ];

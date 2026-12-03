@@ -219,7 +219,7 @@ const QuizPanel: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
             <div>
               <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                Luyện Tập Toán 5
+                Luyện Tập Tương Tác
               </h2>
               <p className="text-sm text-slate-600 mt-0.5">
                 Chọn một mạch kiến thức để mở các bộ đề luyện tập.

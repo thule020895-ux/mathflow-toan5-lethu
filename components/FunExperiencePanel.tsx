@@ -61,7 +61,7 @@ export const FunExperiencePanel: React.FC<FunExperiencePanelProps> = ({
                 }`}
               >
                 <GraduationCap size={16} className={subTab === 'quiz' ? 'text-blue-700' : 'text-blue-200'} />
-                <span>Luyện Tập Toán 5</span>
+                <span>Luyện Tập Tương Tác</span>
               </button>
 
               <button
@@ -86,7 +86,9 @@ export const FunExperiencePanel: React.FC<FunExperiencePanelProps> = ({
 
         {/* Main Content View with Animation */}
         <InteractiveBoardShell
-          title={`Trải Nghiệm Vui Học · ${subTab === 'quiz' ? 'Luyện Tập Toán 5' : 'Đấu Trường Trò Chơi'}`}
+          title={`Trải Nghiệm Vui Học · ${
+            subTab === 'quiz' ? 'Luyện Tập Tương Tác' : 'Đấu Trường Trò Chơi'
+          }`}
           headerGradientClass="bg-blue-600"
         >
           <AnimatePresence mode="wait">

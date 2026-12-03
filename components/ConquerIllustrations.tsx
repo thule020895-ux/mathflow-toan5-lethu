@@ -86,7 +86,19 @@ export type ConquerSvgType =
   | 'map_rect_area'
   | 'map_dual_scale'
   | 'map_trap_land'
-  | 'map_tri_land';
+  | 'map_tri_land'
+  // Đề 11 - Đề 20: 10 chuyên đề nâng cao mới
+  | 'reverse_flow'
+  | 'assumption_balance'
+  | 'unitary_bars'
+  | 'work_rate_bars'
+  | 'book_pages_visual'
+  | 'substitution_scale'
+  | 'fast_calc_cards'
+  | 'tree_line'
+  | 'tree_loop'
+  | 'age_timeline'
+  | 'number_digits';
 
 export interface ConquerSvgData {
   val1?: string;
@@ -1015,6 +1027,181 @@ export const ConquerIllustration: React.FC<{
             <line x1="160" y1="22" x2="160" y2="98" stroke="#fbbf24" strokeWidth="1.6" strokeDasharray="3 3" />
             <text x="160" y="120" textAnchor="middle" fill="#bae6fd" fontSize="10.5" fontWeight="bold">{v1}</text>
             <text x="160" y="144" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontWeight="bold">{renderSvgTextWithSup(v2)}</text>
+          </g>
+        )}
+
+        {/* ==================== ĐỀ 11: PHÉP TÍNH NGƯỢC ==================== */}
+        {svgType === 'reverse_flow' && (
+          <g>
+            <rect x="20" y="34" width="66" height="36" rx="8" fill="rgba(56, 189, 248, 0.24)" stroke="#38bdf8" strokeWidth="2" />
+            <text x="53" y="56" textAnchor="middle" fill="#ffffff" fontSize="12" fontWeight="bold">? Ban đầu</text>
+            <path d="M 90 52 L 122 52" stroke="#38bdf8" strokeWidth="2.2" />
+            <polygon points="122,48 130,52 122,56" fill="#38bdf8" />
+            <rect x="132" y="34" width="66" height="36" rx="8" fill="rgba(168, 85, 247, 0.24)" stroke="#c084fc" strokeWidth="2" />
+            <text x="165" y="56" textAnchor="middle" fill="#e9d5ff" fontSize="10.5" fontWeight="bold">Biến đổi</text>
+            <path d="M 202 52 L 234 52" stroke="#38bdf8" strokeWidth="2.2" />
+            <polygon points="234,48 242,52 234,56" fill="#38bdf8" />
+            <rect x="244" y="34" width="58" height="36" rx="8" fill="rgba(16, 185, 129, 0.28)" stroke="#34d399" strokeWidth="2" />
+            <text x="273" y="56" textAnchor="middle" fill="#a7f3d0" fontSize="10.5" fontWeight="bold">Kết quả</text>
+            <path d="M 250 86 L 74 86" stroke="#fbbf24" strokeWidth="2.2" strokeDasharray="4 3" />
+            <polygon points="74,82 64,86 74,90" fill="#fbbf24" />
+            <text x="160" y="102" textAnchor="middle" fill="#fde047" fontSize="9.5" fontWeight="bold">Tính ngược từ cuối</text>
+            <text x="160" y="126" textAnchor="middle" fill="#bae6fd" fontSize="10" fontWeight="bold">{v1}</text>
+            <text x="160" y="146" textAnchor="middle" fill="#fde68a" fontSize="10" fontWeight="bold">{v2}</text>
+          </g>
+        )}
+
+        {/* ==================== ĐỀ 12: GIẢ THIẾT TẠM ==================== */}
+        {svgType === 'assumption_balance' && (
+          <g>
+            <rect x="26" y="24" width="268" height="30" rx="6" fill="rgba(245, 158, 11, 0.24)" stroke="#fbbf24" strokeWidth="2" />
+            <text x="160" y="43" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontWeight="bold">{v3 || 'Giả sử toàn bộ là 1 loại'}</text>
+            <rect x="26" y="64" width="174" height="28" rx="6" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" strokeWidth="2" />
+            <text x="113" y="82" textAnchor="middle" fill="#e0f2fe" fontSize="10" fontWeight="bold">Thực tế</text>
+            <rect x="206" y="64" width="88" height="28" rx="6" fill="rgba(244, 63, 94, 0.28)" stroke="#f43f5e" strokeWidth="2" strokeDasharray="4 2" />
+            <text x="250" y="82" textAnchor="middle" fill="#fecdd3" fontSize="10" fontWeight="bold">Chênh lệch</text>
+            <text x="160" y="120" textAnchor="middle" fill="#bae6fd" fontSize="10" fontWeight="bold">{v1}</text>
+            <text x="160" y="142" textAnchor="middle" fill="#fde68a" fontSize="10" fontWeight="bold">{v2}</text>
+          </g>
+        )}
+
+        {/* ==================== ĐỀ 13: RÚT VỀ ĐƠN VỊ ==================== */}
+        {svgType === 'unitary_bars' && (
+          <g>
+            <rect x="30" y="24" width="60" height="28" rx="5" fill="rgba(16, 185, 129, 0.28)" stroke="#34d399" strokeWidth="1.8" />
+            <rect x="94" y="24" width="60" height="28" rx="5" fill="rgba(16, 185, 129, 0.28)" stroke="#34d399" strokeWidth="1.8" />
+            <rect x="158" y="24" width="60" height="28" rx="5" fill="rgba(16, 185, 129, 0.28)" stroke="#34d399" strokeWidth="1.8" />
+            <rect x="222" y="24" width="60" height="28" rx="5" fill="rgba(16, 185, 129, 0.28)" stroke="#34d399" strokeWidth="1.8" />
+            <text x="156" y="42" textAnchor="middle" fill="#ecfdf5" fontSize="10" fontWeight="bold">Nhiều đơn vị</text>
+            <path d="M 156 58 L 156 72" stroke="#fbbf24" strokeWidth="2" />
+            <polygon points="152,72 156,79 160,72" fill="#fbbf24" />
+            <rect x="110" y="82" width="92" height="24" rx="6" fill="rgba(245, 158, 11, 0.28)" stroke="#fbbf24" strokeWidth="1.8" />
+            <text x="156" y="98" textAnchor="middle" fill="#fef3c7" fontSize="10" fontWeight="bold">1 đơn vị = ?</text>
+            <text x="160" y="128" textAnchor="middle" fill="#bae6fd" fontSize="10" fontWeight="bold">{v1}</text>
+            <text x="160" y="148" textAnchor="middle" fill="#fde68a" fontSize="10" fontWeight="bold">{v2}</text>
+          </g>
+        )}
+
+        {/* ==================== ĐỀ 14: CÔNG VIỆC CHUNG - RIÊNG ==================== */}
+        {svgType === 'work_rate_bars' && (
+          <g>
+            <rect x="34" y="24" width="252" height="20" rx="5" fill="rgba(51, 65, 85, 0.7)" stroke="#475569" strokeWidth="1.5" />
+            <rect x="34" y="24" width="150" height="20" rx="5" fill="rgba(56, 189, 248, 0.55)" stroke="#38bdf8" strokeWidth="1.8" />
+            <text x="109" y="38" textAnchor="middle" fill="#ffffff" fontSize="9.5" fontWeight="bold">Phần 1 / giờ</text>
+            <rect x="34" y="54" width="252" height="20" rx="5" fill="rgba(51, 65, 85, 0.7)" stroke="#475569" strokeWidth="1.5" />
+            <rect x="34" y="54" width="102" height="20" rx="5" fill="rgba(16, 185, 129, 0.55)" stroke="#34d399" strokeWidth="1.8" />
+            <text x="85" y="68" textAnchor="middle" fill="#ffffff" fontSize="9.5" fontWeight="bold">Phần 2 / giờ</text>
+            <rect x="34" y="84" width="252" height="16" rx="5" fill="rgba(245, 158, 11, 0.26)" stroke="#fbbf24" strokeWidth="1.6" />
+            <text x="160" y="95" textAnchor="middle" fill="#fde68a" fontSize="9" fontWeight="bold">{v3 || 'Tổng công việc = 1 đơn vị'}</text>
+            <text x="160" y="124" textAnchor="middle" fill="#bae6fd" fontSize="10" fontWeight="bold">{v1}</text>
+            <text x="160" y="144" textAnchor="middle" fill="#fde68a" fontSize="10" fontWeight="bold">{v2}</text>
+          </g>
+        )}
+
+        {/* ==================== ĐỀ 15: TÌM SỐ TRANG SÁCH ==================== */}
+        {svgType === 'book_pages_visual' && (
+          <g>
+            <path d="M 48 24 Q 104 16 160 28 Q 216 16 272 24 L 272 98 Q 216 90 160 102 Q 104 90 48 98 Z" fill="rgba(56, 189, 248, 0.16)" stroke="#38bdf8" strokeWidth="2" />
+            <line x1="160" y1="28" x2="160" y2="102" stroke="#94a3b8" strokeWidth="2" />
+            <text x="104" y="52" textAnchor="middle" fill="#bae6fd" fontSize="10.5" fontWeight="bold">1 – 9 (1 cs)</text>
+            <text x="104" y="72" textAnchor="middle" fill="#93c5fd" fontSize="10.5" fontWeight="bold">10 – 99 (2 cs)</text>
+            <text x="216" y="52" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontWeight="bold">100 – ... (3 cs)</text>
+            <text x="216" y="74" textAnchor="middle" fill="#a7f3d0" fontSize="10" fontWeight="bold">{v3 || 'Trang sách'}</text>
+            <text x="160" y="126" textAnchor="middle" fill="#e2e8f0" fontSize="10" fontWeight="bold">{v1}</text>
+            <text x="160" y="146" textAnchor="middle" fill="#fde68a" fontSize="10" fontWeight="bold">{v2}</text>
+          </g>
+        )}
+
+        {/* ==================== ĐỀ 16: PHƯƠNG PHÁP THẾ ==================== */}
+        {svgType === 'substitution_scale' && (
+          <g>
+            <rect x="28" y="24" width="110" height="32" rx="8" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" strokeWidth="2" />
+            <text x="83" y="44" textAnchor="middle" fill="#ffffff" fontSize="10.5" fontWeight="bold">Đại lượng A</text>
+            <text x="160" y="45" textAnchor="middle" fill="#fbbf24" fontSize="16" fontWeight="bold">=</text>
+            <rect x="182" y="24" width="110" height="32" rx="8" fill="rgba(16, 185, 129, 0.25)" stroke="#34d399" strokeWidth="2" />
+            <text x="237" y="44" textAnchor="middle" fill="#a7f3d0" fontSize="10.5" fontWeight="bold">Biểu thức B</text>
+            <rect x="52" y="70" width="216" height="28" rx="7" fill="rgba(245, 158, 11, 0.2)" stroke="#f59e0b" strokeWidth="1.8" strokeDasharray="4 2" />
+            <text x="160" y="88" textAnchor="middle" fill="#fde68a" fontSize="10" fontWeight="bold">Thay thế về 1 đại lượng chung</text>
+            <text x="160" y="122" textAnchor="middle" fill="#bae6fd" fontSize="10" fontWeight="bold">{v1}</text>
+            <text x="160" y="144" textAnchor="middle" fill="#fde68a" fontSize="10" fontWeight="bold">{v2}</text>
+          </g>
+        )}
+
+        {/* ==================== ĐỀ 17: TÍNH THUẬN TIỆN ==================== */}
+        {svgType === 'fast_calc_cards' && (
+          <g>
+            <rect x="28" y="24" width="122" height="34" rx="8" fill="rgba(16, 185, 129, 0.24)" stroke="#34d399" strokeWidth="2" />
+            <text x="89" y="45" textAnchor="middle" fill="#a7f3d0" fontSize="11" fontWeight="bold">Nhóm số tròn</text>
+            <rect x="170" y="24" width="122" height="34" rx="8" fill="rgba(56, 189, 248, 0.24)" stroke="#38bdf8" strokeWidth="2" />
+            <text x="231" y="45" textAnchor="middle" fill="#bae6fd" fontSize="11" fontWeight="bold">Đặt thừa số chung</text>
+            <rect x="44" y="68" width="232" height="28" rx="7" fill="rgba(245, 158, 11, 0.22)" stroke="#fbbf24" strokeWidth="1.6" />
+            <text x="160" y="86" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontWeight="bold">{v3 || 'Vận dụng tính chất phép tính'}</text>
+            <text x="160" y="122" textAnchor="middle" fill="#e2e8f0" fontSize="10" fontWeight="bold">{v1}</text>
+            <text x="160" y="144" textAnchor="middle" fill="#fde68a" fontSize="10" fontWeight="bold">{v2}</text>
+          </g>
+        )}
+
+        {/* ==================== ĐỀ 18: TOÁN TRỒNG CÂY ==================== */}
+        {svgType === 'tree_line' && (
+          <g>
+            <line x1="36" y1="84" x2="284" y2="84" stroke="#94a3b8" strokeWidth="3.5" strokeLinecap="round" />
+            {[50, 123, 196, 269].map((cx, i) => (
+              <g key={i}>
+                <line x1={cx} y1="62" x2={cx} y2="84" stroke="#d97706" strokeWidth="3" />
+                <circle cx={cx} cy="48" r="14" fill="rgba(16, 185, 129, 0.55)" stroke="#34d399" strokeWidth="2" />
+              </g>
+            ))}
+            <path d="M 50 96 L 123 96" stroke="#fbbf24" strokeWidth="1.8" />
+            <text x="86" y="108" textAnchor="middle" fill="#fde047" fontSize="9" fontWeight="bold">1 khoảng</text>
+            <text x="160" y="128" textAnchor="middle" fill="#bae6fd" fontSize="10" fontWeight="bold">{v1}</text>
+            <text x="160" y="148" textAnchor="middle" fill="#fde68a" fontSize="10" fontWeight="bold">{v2}</text>
+          </g>
+        )}
+
+        {svgType === 'tree_loop' && (
+          <g>
+            <rect x="64" y="22" width="192" height="72" rx="14" fill="rgba(16, 185, 129, 0.16)" stroke="#34d399" strokeWidth="2.2" />
+            {[
+              [64, 22], [128, 22], [192, 22], [256, 22],
+              [64, 94], [128, 94], [192, 94], [256, 94],
+              [64, 58], [256, 58]
+            ].map(([cx, cy], i) => (
+              <circle key={i} cx={cx} cy={cy} r="6.5" fill="#10b981" stroke="#ecfdf5" strokeWidth="1.5" />
+            ))}
+            <text x="160" y="62" textAnchor="middle" fill="#a7f3d0" fontSize="10.5" fontWeight="bold">{v3 || 'Đường khép kín'}</text>
+            <text x="160" y="122" textAnchor="middle" fill="#bae6fd" fontSize="10" fontWeight="bold">{v1}</text>
+            <text x="160" y="144" textAnchor="middle" fill="#fde68a" fontSize="10" fontWeight="bold">{v2}</text>
+          </g>
+        )}
+
+        {/* ==================== ĐỀ 19: TOÁN TUỔI TÁC ==================== */}
+        {svgType === 'age_timeline' && (
+          <g>
+            <rect x="34" y="24" width="188" height="22" rx="5" fill="rgba(56, 189, 248, 0.35)" stroke="#38bdf8" strokeWidth="2" />
+            <text x="128" y="39" textAnchor="middle" fill="#ffffff" fontSize="10" fontWeight="bold">Tuổi lớn</text>
+            <rect x="34" y="54" width="84" height="22" rx="5" fill="rgba(16, 185, 129, 0.35)" stroke="#34d399" strokeWidth="2" />
+            <text x="76" y="69" textAnchor="middle" fill="#ffffff" fontSize="10" fontWeight="bold">Tuổi nhỏ</text>
+            <line x1="118" y1="65" x2="222" y2="65" stroke="#fbbf24" strokeWidth="2" strokeDasharray="4 2" />
+            <text x="170" y="84" textAnchor="middle" fill="#fde047" fontSize="9.5" fontWeight="bold">Hiệu tuổi không đổi</text>
+            <text x="160" y="118" textAnchor="middle" fill="#bae6fd" fontSize="10" fontWeight="bold">{v1}</text>
+            <text x="160" y="142" textAnchor="middle" fill="#fde68a" fontSize="10" fontWeight="bold">{v2}</text>
+          </g>
+        )}
+
+        {/* ==================== ĐỀ 20: CẤU TẠO SỐ ==================== */}
+        {svgType === 'number_digits' && (
+          <g>
+            <rect x="46" y="24" width="52" height="46" rx="8" fill="rgba(244, 63, 94, 0.25)" stroke="#fb7185" strokeWidth="2" />
+            <text x="72" y="53" textAnchor="middle" fill="#fecdd3" fontSize="18" fontWeight="bold">a</text>
+            <rect x="110" y="24" width="52" height="46" rx="8" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" strokeWidth="2" />
+            <text x="136" y="53" textAnchor="middle" fill="#bae6fd" fontSize="18" fontWeight="bold">b</text>
+            <rect x="174" y="24" width="52" height="46" rx="8" fill="rgba(16, 185, 129, 0.25)" stroke="#34d399" strokeWidth="2" />
+            <text x="200" y="53" textAnchor="middle" fill="#a7f3d0" fontSize="18" fontWeight="bold">c</text>
+            <rect x="234" y="34" width="46" height="32" rx="6" fill="rgba(245, 158, 11, 0.2)" stroke="#fbbf24" strokeWidth="1.5" strokeDasharray="3 2" />
+            <text x="257" y="54" textAnchor="middle" fill="#fde68a" fontSize="11" fontWeight="bold">...</text>
+            <text x="160" y="94" textAnchor="middle" fill="#cbd5e1" fontSize="9.5" fontWeight="bold">{v3 || 'Phân tích theo hàng và lớp'}</text>
+            <text x="160" y="122" textAnchor="middle" fill="#bae6fd" fontSize="10" fontWeight="bold">{v1}</text>
+            <text x="160" y="144" textAnchor="middle" fill="#fde68a" fontSize="10" fontWeight="bold">{v2}</text>
           </g>
         )}
       </svg>

@@ -103,7 +103,7 @@ export const ConquerHubPanel: React.FC<ConquerHubPanelProps> = ({ initialSubTab 
 
         {/* Main View */}
         <InteractiveBoardShell
-          title={`Chinh Phục Đỉnh Cao · ${subTab === 'bell' ? 'Rung Chuông Vàng' : '10 Bộ Đề Thử Thách'}`}
+          title={`Chinh Phục Đỉnh Cao · ${subTab === 'bell' ? 'Rung Chuông Vàng' : '20 Bộ Đề Thử Thách'}`}
           headerGradientClass="bg-gradient-to-r from-amber-600 via-rose-600 to-red-700"
         >
           {subTab === 'bell' && <GoldenBellGame />}

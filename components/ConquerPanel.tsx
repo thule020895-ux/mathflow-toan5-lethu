@@ -60,6 +60,7 @@ export const ConquerPanel: React.FC = () => {
   const [showHint, setShowHint] = useState<boolean>(false);
   const [completedSets, setCompletedSets] = useState<{ [setId: string]: { correct: number; total: number } }>({});
   const [completed, setCompleted] = useState<boolean>(false);
+  const [showSummarySolutions, setShowSummarySolutions] = useState<boolean>(false);
   const [diagramZoom, setDiagramZoom] = useState<number>(1);
   const [isDiagramExpanded, setIsDiagramExpanded] = useState<boolean>(false);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
@@ -75,6 +76,7 @@ export const ConquerPanel: React.FC = () => {
     setUserAnswers({});
     setShowHint(false);
     setCompleted(false);
+    setShowSummarySolutions(false);
   };
 
   const handleSelectOption = (index: number) => {
@@ -127,6 +129,7 @@ export const ConquerPanel: React.FC = () => {
     setUserAnswers({});
     setShowHint(false);
     setCompleted(false);
+    setShowSummarySolutions(false);
   };
 
 
@@ -155,7 +158,7 @@ export const ConquerPanel: React.FC = () => {
                   <span className="text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-md">
                     Luyện Thi HSG & Vào Trường Chuyên
                   </span>
-                  <span className="text-[10px] font-bold text-slate-500">10 Bộ Đề Trọng Điểm</span>
+                  <span className="text-[10px] font-bold text-slate-500">20 Bộ Đề Trọng Điểm</span>
                 </div>
                 <h1 className="text-lg sm:text-2xl font-black uppercase tracking-tight text-slate-900 mt-0.5">
                   Chọn Bộ Đề Thử Thách Toán Nâng Cao Lớp 5
@@ -171,7 +174,7 @@ export const ConquerPanel: React.FC = () => {
               <div className="text-center">
                 <span className="text-[10px] font-extrabold uppercase text-slate-500 block">Đã hoàn thành</span>
                 <span className="text-base font-black text-amber-700">
-                  {totalFinished}/10 bộ đề
+                  {totalFinished}/{QUESTION_SETS.length} bộ đề
                 </span>
               </div>
             </div>
@@ -236,7 +239,7 @@ export const ConquerPanel: React.FC = () => {
           <div className="bg-amber-50/60 p-3.5 rounded-2xl border border-amber-300/80 flex items-center gap-2.5 text-xs text-amber-900">
             <Lightbulb size={18} className="text-amber-600 shrink-0" />
             <span className="font-semibold">
-              Mẹo ôn tập: Hãy chú ý tỉ số diện tích giữa các tam giác có chung đáy hoặc chiều cao, và các phép trừ diện tích hình học!
+              Mẹo ôn tập: Đọc kỹ đề bài, tóm tắt bằng sơ đồ hoặc chọn đúng phương pháp giải (tính ngược, giả thiết tạm, rút về đơn vị, cấu tạo số, tỉ số diện tích...) trước khi tính toán!
             </span>
           </div>
 
@@ -421,6 +424,7 @@ export const ConquerPanel: React.FC = () => {
                   <div className="flex items-center justify-between gap-2 mb-1">
                     <span className="text-[11px] font-black uppercase text-amber-900 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-md">
                       Câu hỏi {currentQuestionIndex + 1}/{totalQuestions}
+                      {currentQ.level ? ` · ${currentQ.level}` : ''}
                     </span>
                     <span className="text-xs font-black text-slate-700 truncate">
                       {currentQ.title}
@@ -552,11 +556,11 @@ export const ConquerPanel: React.FC = () => {
           </div>
         ) : (
           /* MÀN HÌNH HOÀN THÀNH BỘ ĐỀ */
-          <div className="flex-1 flex flex-col items-center justify-center p-4 text-center bg-white rounded-2xl border-2 border-amber-400 shadow-sm">
+          <div className="flex-1 flex flex-col items-center justify-start p-4 text-center bg-white rounded-2xl border-2 border-amber-400 shadow-sm overflow-y-auto gap-5">
             <motion.div
               initial={{ scale: 0.85, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              className="max-w-md w-full bg-white p-6 sm:p-8 rounded-3xl border-2 border-amber-400 shadow-xl"
+              className="max-w-lg w-full bg-white p-6 sm:p-8 rounded-3xl border-2 border-amber-400 shadow-xl my-auto"
             >
               <div className="w-16 h-16 bg-amber-400 rounded-3xl flex items-center justify-center mx-auto mb-3 text-slate-900 shadow-lg animate-bounce">
                 <Trophy size={36} />
@@ -581,7 +585,7 @@ export const ConquerPanel: React.FC = () => {
 
               <div className="p-3 bg-amber-50 border border-amber-300 rounded-2xl mb-5 text-xs font-extrabold text-amber-900 leading-relaxed">
                 {correctCount === totalQuestions
-                  ? '🌟 Trạng Nguyên Hình Học! Em đã xuất sắc đạt điểm tuyệt đối!'
+                  ? '🌟 Trạng Nguyên Toán Học! Em đã xuất sắc đạt điểm tuyệt đối!'
                   : correctCount >= totalQuestions / 2
                   ? '👏 Rất đáng khen! Hãy xem lại lời giải chi tiết để nâng cao tư duy hơn nữa!'
                   : '💪 Cố gắng lên nhé! Đọc kỹ gợi ý và thử lại để chinh phục điểm tối đa!'}
@@ -596,6 +600,13 @@ export const ConquerPanel: React.FC = () => {
                   <span>Luyện tập lại</span>
                 </button>
                 <button
+                  onClick={() => setShowSummarySolutions(prev => !prev)}
+                  className="flex-1 bg-sky-600 hover:bg-sky-700 text-white py-2.5 px-4 rounded-xl font-black text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-98 cursor-pointer"
+                >
+                  <BookOpen size={15} />
+                  <span>{showSummarySolutions ? 'Ẩn lời giải' : 'Xem lời giải'}</span>
+                </button>
+                <button
                   onClick={() => setSelectedSetId(null)}
                   className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 py-2.5 px-4 rounded-xl font-black text-xs flex items-center justify-center gap-1.5 border border-slate-300 transition-all active:scale-98 cursor-pointer"
                 >
@@ -604,6 +615,49 @@ export const ConquerPanel: React.FC = () => {
                 </button>
               </div>
             </motion.div>
+
+            {showSummarySolutions && (
+              <div className="max-w-4xl w-full text-left bg-slate-50 border border-slate-200 rounded-3xl p-4 sm:p-6 space-y-3.5">
+                <h3 className="text-base sm:text-lg font-black text-slate-900">
+                  Lời giải chi tiết · {activeSet.title}
+                </h3>
+                {activeSet.questions.map((q, idx) => {
+                  const chosenIdx = userAnswers[idx];
+                  const isCorrect = chosenIdx === q.correctIndex;
+                  const labels = ['A', 'B', 'C', 'D'];
+                  return (
+                    <div key={q.id} className="bg-white border border-slate-200 rounded-2xl p-4 space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-black">
+                        <span className="text-amber-800">
+                          Câu {idx + 1}/{totalQuestions}
+                          {q.level ? ` · ${q.level}` : ''} · {q.title}
+                        </span>
+                        <span className={chosenIdx === undefined ? 'text-slate-500' : isCorrect ? 'text-emerald-700' : 'text-rose-600'}>
+                          {chosenIdx === undefined
+                            ? 'Chưa chọn'
+                            : isCorrect
+                              ? 'Đúng (+10 điểm)'
+                              : `Chọn sai (${labels[chosenIdx]})`}
+                        </span>
+                      </div>
+                      <p className="text-sm font-bold text-slate-900">{renderTextWithSup(q.question)}</p>
+                      <p className="text-xs sm:text-sm font-bold text-emerald-700">
+                        Đáp án đúng: {labels[q.correctIndex]}. {renderTextWithSup(q.options[q.correctIndex])}
+                      </p>
+                      {q.steps && q.steps.length > 0 ? (
+                        <ol className="text-xs sm:text-sm text-slate-700 space-y-1 list-decimal pl-5">
+                          {q.steps.map((step, sIdx) => (
+                            <li key={sIdx}>{renderTextWithSup(step)}</li>
+                          ))}
+                        </ol>
+                      ) : (
+                        <p className="text-xs sm:text-sm text-slate-700">{renderTextWithSup(q.solution)}</p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 

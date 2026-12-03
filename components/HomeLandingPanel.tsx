@@ -251,7 +251,7 @@ export const HomeLandingPanel: React.FC<HomeLandingPanelProps> = ({
                   Chinh Phục Đỉnh Cao
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                  Thi đấu đấu trường Rung Chuông Vàng kịch tính và chinh phục 10 bộ đề thi học sinh giỏi toán nâng cao.
+                  Thi đấu đấu trường Rung Chuông Vàng kịch tính và chinh phục 20 bộ đề thi học sinh giỏi toán nâng cao.
                 </p>
               </div>
             </div>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { 
   Map, 
   MapPin, 
@@ -21,7 +21,8 @@ import {
   School,
   Shuffle,
   ChevronRight,
-  X
+  X,
+  Move
 } from 'lucide-react';
 import MascotCompanion from './MascotCompanion';
 import confetti from 'canvas-confetti';
@@ -151,6 +152,18 @@ export const MapScalePanel: React.FC = () => {
   const [isSchoolModalOpen, setIsSchoolModalOpen] = useState<boolean>(false);
   const [mapZoom, setMapZoom] = useState<number>(1);
   const [schoolZoom, setSchoolZoom] = useState<number>(1);
+  const [isPanningMap, setIsPanningMap] = useState<boolean>(false);
+  const [hoveredCity, setHoveredCity] = useState<string | null>(null);
+  const [cursorMapPos, setCursorMapPos] = useState<{ x: number; y: number } | null>(null);
+
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const panStartRef = useRef<{
+    x: number;
+    y: number;
+    scrollLeft: number;
+    scrollTop: number;
+    moved: boolean;
+  } | null>(null);
 
   // Trường học State
   const [schoolRealLength, setSchoolRealLength] = useState<number>(80); // 80 mét
@@ -170,6 +183,94 @@ export const MapScalePanel: React.FC = () => {
   const currentPair = CITY_PAIRS[selectedPairIndex];
   const calculatedMapDistanceCm = Number(((currentPair.realDistanceKm * 100000) / scaleDenominator).toFixed(2));
   const currentPracticeQ = PRACTICE_POOL[practiceIndex];
+
+  const applyMapZoom = (updater: number | ((prev: number) => number)) => {
+    setMapZoom((prev) => {
+      const rawNext = typeof updater === 'function' ? updater(prev) : updater;
+      const next = Math.min(2.5, Math.max(0.85, Number(rawNext.toFixed(2))));
+      const container = mapContainerRef.current;
+      if (container && prev !== next) {
+        const ratio = next / prev;
+        const centerX = container.scrollLeft + container.clientWidth / 2;
+        const centerY = container.scrollTop + container.clientHeight / 2;
+        requestAnimationFrame(() => {
+          const el = mapContainerRef.current;
+          if (!el) return;
+          el.scrollLeft = Math.max(0, centerX * ratio - el.clientWidth / 2);
+          el.scrollTop = Math.max(0, centerY * ratio - el.clientHeight / 2);
+        });
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (visualMode !== 'vietnam' || mapZoom <= 1.05 || !mapContainerRef.current) return;
+    const cityA = REAL_MAP_CITIES[currentPair.nameA];
+    const cityB = REAL_MAP_CITIES[currentPair.nameB];
+    if (!cityA || !cityB) return;
+    const container = mapContainerRef.current;
+    const midRatioX = (cityA.x + cityB.x) / 2 / 453;
+    const midRatioY = (cityA.y + cityB.y) / 2 / 640;
+    const targetLeft = container.scrollWidth * midRatioX - container.clientWidth / 2;
+    const targetTop = container.scrollHeight * midRatioY - container.clientHeight / 2;
+    container.scrollTo({
+      left: Math.max(0, targetLeft),
+      top: Math.max(0, targetTop),
+      behavior: 'smooth',
+    });
+    // Only auto-pan when switching routes while zoomed
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedPairIndex]);
+
+  const handleMapMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || !mapContainerRef.current) return;
+    panStartRef.current = {
+      x: e.clientX,
+      y: e.clientY,
+      scrollLeft: mapContainerRef.current.scrollLeft,
+      scrollTop: mapContainerRef.current.scrollTop,
+      moved: false,
+    };
+    setIsPanningMap(true);
+  };
+
+  const handleMapMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!panStartRef.current || !mapContainerRef.current) return;
+    const dx = e.clientX - panStartRef.current.x;
+    const dy = e.clientY - panStartRef.current.y;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+      panStartRef.current.moved = true;
+    }
+    mapContainerRef.current.scrollLeft = panStartRef.current.scrollLeft - dx;
+    mapContainerRef.current.scrollTop = panStartRef.current.scrollTop - dy;
+  };
+
+  const handleMapMouseUpOrLeave = () => {
+    setIsPanningMap(false);
+    setCursorMapPos(null);
+    setTimeout(() => {
+      if (panStartRef.current) panStartRef.current.moved = false;
+      panStartRef.current = null;
+    }, 0);
+  };
+
+  const handleCityClick = (cityName: string) => {
+    if (panStartRef.current?.moved) return;
+    const matchWithCurrent = CITY_PAIRS.findIndex(
+      (p) =>
+        (p.nameA === cityName && (p.nameB === currentPair.nameA || p.nameB === currentPair.nameB)) ||
+        (p.nameB === cityName && (p.nameA === currentPair.nameA || p.nameA === currentPair.nameB))
+    );
+    if (matchWithCurrent !== -1) {
+      setSelectedPairIndex(matchWithCurrent);
+      return;
+    }
+    const anyMatch = CITY_PAIRS.findIndex((p) => p.nameA === cityName || p.nameB === cityName);
+    if (anyMatch !== -1) {
+      setSelectedPairIndex(anyMatch);
+    }
+  };
 
   const handleCheckAnswer = () => {
     if (!userAnswer.trim()) return;
@@ -206,10 +307,6 @@ export const MapScalePanel: React.FC = () => {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-black uppercase tracking-wider border border-amber-300">
-                  Toán Lớp 5 · Chuyên Đề Mới
-                </span>
-                <span className="text-slate-400 text-xs">|</span>
                 <span className="text-xs font-bold text-slate-500">Mô phỏng tương tác & Ứng dụng thực tế</span>
               </div>
               <h1 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
@@ -314,7 +411,7 @@ export const MapScalePanel: React.FC = () => {
                       <div className="flex items-center gap-2">
                         <MapPin className="w-5 h-5 text-rose-500 animate-bounce" />
                         <h3 className="font-black text-slate-800 text-sm sm:text-base">
-                          Mô phỏng Thước đo trên Bản đồ Thật Việt Nam
+                          Bảng tương tác mô phỏng khoảng cách thu nhỏ trên bản đồ
                         </h3>
                       </div>
                       <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -322,200 +419,365 @@ export const MapScalePanel: React.FC = () => {
                       </span>
                     </div>
 
-                    {/* Bản đồ Hành chính Thật Việt Nam kèm lớp đo lường tương tác */}
-                    <div className="relative w-full h-[520px] sm:h-[580px] rounded-3xl bg-[#edf0f2] border-2 border-amber-400 overflow-auto flex items-center justify-center p-2 shadow-inner group">
-                      {/* Huy hiệu ghi chú bản đồ thật & chủ quyền biển đảo */}
-                      <div className="absolute top-3 left-3 z-10 bg-white/95 backdrop-blur-xs px-3 py-1.5 rounded-xl border border-amber-300 shadow-sm flex items-center gap-2 pointer-events-none">
-                        <span className="text-base select-none">🇻🇳</span>
-                        <div>
-                          <div className="text-[11px] font-black text-slate-800 leading-tight">
-                            Bản Đồ Hành Chính Thật Việt Nam
+                    {/* Khung Bản đồ Hành chính Thật Việt Nam: Tiêu đề nằm riêng phía trên, Thu phóng gọn một góc, Kéo chuột di chuyển khi phóng to */}
+                    <div className="w-full rounded-3xl bg-[#edf0f2] border-2 border-amber-400 overflow-hidden shadow-inner flex flex-col">
+                      {/* Thanh đầu khung bản đồ: Tên bản đồ nằm gọn phía trên, cụm thu phóng gọn sang góc phải */}
+                      <div className="no-tv-scale bg-white/95 border-b border-amber-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="text-sm leading-none select-none shrink-0">🇻🇳</span>
+                          <div className="min-w-0">
+                            <div className="text-xs font-black text-slate-800 leading-tight truncate">
+                              Bản Đồ Hành Chính Thật Việt Nam
+                            </div>
+                            <div className="text-[10px] font-semibold text-amber-700 leading-tight truncate">
+                              Đầy đủ các tỉnh & Quần đảo Hoàng Sa, Trường Sa
+                            </div>
                           </div>
-                          <div className="text-[9px] font-bold text-amber-700">
-                            Đầy đủ các tỉnh & Quần đảo Hoàng Sa, Trường Sa
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0 ml-auto">
+                          <InlineCanvasZoom
+                            scale={mapZoom}
+                            onZoomIn={() => applyMapZoom((z) => z + 0.25)}
+                            onZoomOut={() => applyMapZoom((z) => z - 0.25)}
+                            onReset={() => applyMapZoom(1)}
+                            min={0.85}
+                            max={2.5}
+                            className="!p-0.5 !shadow-xs origin-right scale-90"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setIsMapModalOpen(true)}
+                            className="bg-slate-50 hover:bg-amber-50 text-slate-700 hover:text-amber-800 text-[11px] font-bold px-2 py-1.5 rounded-lg border border-slate-300 shadow-2xs flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap"
+                            title="Xem toàn cảnh bản đồ hành chính thật phóng to"
+                          >
+                            <Maximize2 size={12} className="text-amber-600 shrink-0" />
+                            <span>Bản đồ gốc</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Vùng hiển thị bản đồ có thể kéo chuột di chuyển đến bất kỳ địa điểm nào khi phóng to */}
+                      <div
+                        ref={mapContainerRef}
+                        onMouseDown={handleMapMouseDown}
+                        onMouseMove={handleMapMouseMove}
+                        onMouseUp={handleMapMouseUpOrLeave}
+                        onMouseLeave={handleMapMouseUpOrLeave}
+                        className={`relative w-full h-[490px] sm:h-[550px] overflow-auto select-none bg-[#edf0f2] ${
+                          isPanningMap
+                            ? 'cursor-grabbing'
+                            : mapZoom > 1
+                              ? 'cursor-grab'
+                              : 'cursor-crosshair'
+                        }`}
+                      >
+                        <div className="min-w-full min-h-full flex items-center justify-center p-2">
+                          <div
+                            className="relative aspect-[453/640] shrink-0 transition-[width,height] duration-150 ease-out"
+                            style={{
+                              height: `${Math.round(510 * mapZoom)}px`,
+                              width: `${Math.round(510 * (453 / 640) * mapZoom)}px`,
+                            }}
+                          >
+                            {/* Ảnh Bản Đồ Thật Nước Cộng hòa Xã hội Chủ nghĩa Việt Nam */}
+                            <img
+                              src={VIETNAM_REAL_MAP_URL}
+                              alt="Bản đồ hành chính thật Việt Nam"
+                              draggable={false}
+                              className="w-full h-full object-contain select-none rounded-xl pointer-events-none"
+                              onError={(e) => {
+                                (e.currentTarget as HTMLImageElement).src = '/vietnam_real_map.jpg';
+                              }}
+                            />
+
+                            {/* Lớp phủ tương tác SVG khớp tuyệt đối tọa độ 453 x 640 của ảnh thật */}
+                            <svg
+                              className="absolute inset-0 w-full h-full"
+                              viewBox="0 0 453 640"
+                              preserveAspectRatio="xMidYMid meet"
+                              onMouseMove={(e) => {
+                                const rect = e.currentTarget.getBoundingClientRect();
+                                if (rect.width <= 0 || rect.height <= 0) return;
+                                const x = ((e.clientX - rect.left) / rect.width) * 453;
+                                const y = ((e.clientY - rect.top) / rect.height) * 640;
+                                setCursorMapPos({ x, y });
+                              }}
+                              onMouseLeave={() => setCursorMapPos(null)}
+                            >
+                              {/* Thước đo điện tử nối giữa hai địa điểm đang chọn */}
+                              {(() => {
+                                const cityA = REAL_MAP_CITIES[currentPair.nameA];
+                                const cityB = REAL_MAP_CITIES[currentPair.nameB];
+                                if (!cityA || !cityB) return null;
+
+                                const dx = cityB.x - cityA.x;
+                                const dy = cityB.y - cityA.y;
+                                const len = Math.hypot(dx, dy) || 1;
+                                const ux = dx / len;
+                                const uy = dy / len;
+                                const nx = -uy;
+                                const ny = ux;
+
+                                // Tạo các vạch chia dọc theo thước đo điện tử
+                                const tickCount = Math.max(4, Math.floor(len / 12));
+                                const ticks = Array.from({ length: tickCount + 1 }, (_, i) => {
+                                  const t = i / tickCount;
+                                  const px = cityA.x + dx * t;
+                                  const py = cityA.y + dy * t;
+                                  const isMajor = i === 0 || i === tickCount || i % 4 === 0;
+                                  const tickLen = isMajor ? 5.5 : 3;
+                                  return {
+                                    x1: px - nx * tickLen,
+                                    y1: py - ny * tickLen,
+                                    x2: px + nx * tickLen,
+                                    y2: py + ny * tickLen,
+                                    isMajor,
+                                  };
+                                });
+
+                                const midX = (cityA.x + cityB.x) / 2;
+                                const midY = (cityA.y + cityB.y) / 2;
+                                let bx = midX - 72;
+                                let by = midY - 17;
+                                if (selectedPairIndex === 0) { bx = midX - 72; by = midY - 42; }
+                                else if (selectedPairIndex === 1) { bx = midX - 88; by = midY - 14; }
+                                else if (selectedPairIndex === 2) { bx = midX + 12; by = midY - 14; }
+                                else if (selectedPairIndex === 3) { bx = midX - 72; by = midY - 36; }
+                                else if (selectedPairIndex === 4) { bx = midX - 82; by = midY - 17; }
+                                bx = Math.max(8, Math.min(453 - 154, bx));
+                                by = Math.max(8, Math.min(640 - 40, by));
+
+                                return (
+                                  <g>
+                                    {/* Vệt phát sáng thước đo điện tử */}
+                                    <line
+                                      x1={cityA.x}
+                                      y1={cityA.y}
+                                      x2={cityB.x}
+                                      y2={cityB.y}
+                                      stroke="#0ea5e9"
+                                      strokeWidth="8"
+                                      strokeLinecap="round"
+                                      opacity="0.22"
+                                    />
+                                    {/* Trục thước đo điện tử chính */}
+                                    <line
+                                      x1={cityA.x}
+                                      y1={cityA.y}
+                                      x2={cityB.x}
+                                      y2={cityB.y}
+                                      stroke="#e11d48"
+                                      strokeWidth="2.4"
+                                      strokeLinecap="round"
+                                    />
+                                    {/* Các vạch chia trên thước đo */}
+                                    {ticks.map((tk, i) => (
+                                      <line
+                                        key={i}
+                                        x1={tk.x1}
+                                        y1={tk.y1}
+                                        x2={tk.x2}
+                                        y2={tk.y2}
+                                        stroke={tk.isMajor ? '#9f1239' : '#f43f5e'}
+                                        strokeWidth={tk.isMajor ? '1.6' : '1'}
+                                        strokeLinecap="round"
+                                      />
+                                    ))}
+
+                                    {/* Hộp thẻ hiển thị số đo thước điện tử */}
+                                    <g transform={`translate(${bx}, ${by})`}>
+                                      <rect
+                                        x="0"
+                                        y="0"
+                                        width="146"
+                                        height="34"
+                                        rx="8"
+                                        fill="#0f172a"
+                                        fillOpacity="0.92"
+                                        stroke="#38bdf8"
+                                        strokeWidth="1.6"
+                                        filter="drop-shadow(0 2px 6px rgba(0,0,0,0.28))"
+                                      />
+                                      <text x="8" y="14" fontSize="9.5" fontWeight="900" fill="#38bdf8">
+                                        📏 Thước đo: {calculatedMapDistanceCm} cm
+                                      </text>
+                                      <text x="8" y="27" fontSize="8.5" fontWeight="bold" fill="#fde047">
+                                        Thực tế: {currentPair.realDistanceKm} km
+                                      </text>
+                                    </g>
+                                  </g>
+                                );
+                              })()}
+
+                              {/* Điểm mốc & tên rõ ràng của tất cả các địa điểm trên bản đồ */}
+                              {Object.values(REAL_MAP_CITIES).map((city) => {
+                                const isEndpoint = currentPair.nameA === city.name || currentPair.nameB === city.name;
+                                const isHovered = hoveredCity === city.name;
+                                const badgeWidth = city.name.length * 6.4 + 14;
+                                const badgeX = Math.max(4, Math.min(453 - badgeWidth - 4, city.x + city.badgeOffsetX));
+                                const badgeY = Math.max(4, Math.min(640 - 22, city.y + city.badgeOffsetY));
+
+                                return (
+                                  <g
+                                    key={city.name}
+                                    className="cursor-pointer"
+                                    onMouseEnter={() => setHoveredCity(city.name)}
+                                    onMouseLeave={() => setHoveredCity((curr) => (curr === city.name ? null : curr))}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleCityClick(city.name);
+                                    }}
+                                  >
+                                    {isEndpoint ? (
+                                      <>
+                                        <circle cx={city.x} cy={city.y} r="10" fill="#e11d48" opacity="0.35" className="animate-ping" />
+                                        <circle cx={city.x} cy={city.y} r="6" fill="#e11d48" stroke="#ffffff" strokeWidth="2" />
+                                        <circle cx={city.x} cy={city.y} r="2" fill="#ffffff" />
+                                        <rect
+                                          x={badgeX}
+                                          y={badgeY}
+                                          width={badgeWidth}
+                                          height="18"
+                                          rx="5"
+                                          fill="#881337"
+                                          fillOpacity="0.96"
+                                          stroke="#ffffff"
+                                          strokeWidth="1.2"
+                                        />
+                                        <text
+                                          x={badgeX + 7}
+                                          y={badgeY + 12.5}
+                                          fontSize="9.5"
+                                          fontWeight="900"
+                                          fill="#ffffff"
+                                        >
+                                          {city.name}
+                                        </text>
+                                      </>
+                                    ) : (
+                                      <>
+                                        <circle
+                                          cx={city.x}
+                                          cy={city.y}
+                                          r={isHovered ? 6 : 4.2}
+                                          fill={isHovered ? '#f59e0b' : '#0284c7'}
+                                          stroke="#ffffff"
+                                          strokeWidth="1.5"
+                                        />
+                                        <rect
+                                          x={badgeX}
+                                          y={badgeY}
+                                          width={badgeWidth}
+                                          height="16"
+                                          rx="4"
+                                          fill={isHovered ? '#0f172a' : '#ffffff'}
+                                          fillOpacity={isHovered ? '0.94' : '0.9'}
+                                          stroke={isHovered ? '#f59e0b' : '#0284c7'}
+                                          strokeWidth="1"
+                                        />
+                                        <text
+                                          x={badgeX + 7}
+                                          y={badgeY + 11}
+                                          fontSize="8.5"
+                                          fontWeight="800"
+                                          fill={isHovered ? '#fde047' : '#0c4a6e'}
+                                        >
+                                          {city.name}
+                                        </text>
+                                      </>
+                                    )}
+                                  </g>
+                                );
+                              })}
+
+                              {/* Vòng định vị theo con trỏ chuột khi rà qua bản đồ */}
+                              {cursorMapPos && !isPanningMap && (
+                                <g className="pointer-events-none" opacity="0.7">
+                                  <circle
+                                    cx={cursorMapPos.x}
+                                    cy={cursorMapPos.y}
+                                    r="8"
+                                    fill="none"
+                                    stroke="#0284c7"
+                                    strokeWidth="1.2"
+                                    strokeDasharray="2 2"
+                                  />
+                                  <line
+                                    x1={cursorMapPos.x - 11}
+                                    y1={cursorMapPos.y}
+                                    x2={cursorMapPos.x + 11}
+                                    y2={cursorMapPos.y}
+                                    stroke="#0284c7"
+                                    strokeWidth="0.9"
+                                  />
+                                  <line
+                                    x1={cursorMapPos.x}
+                                    y1={cursorMapPos.y - 11}
+                                    x2={cursorMapPos.x}
+                                    y2={cursorMapPos.y + 11}
+                                    stroke="#0284c7"
+                                    strokeWidth="0.9"
+                                  />
+                                </g>
+                              )}
+
+                              {/* Thước đo tỉ lệ (Scale bar) chuẩn đặt tại vùng biển thoáng */}
+                              <g transform="translate(255, 395)">
+                                <rect
+                                  x="0"
+                                  y="0"
+                                  width="180"
+                                  height="44"
+                                  rx="8"
+                                  fill="#ffffff"
+                                  fillOpacity="0.95"
+                                  stroke="#cbd5e1"
+                                  strokeWidth="1.5"
+                                />
+                                <text x="12" y="16" fontSize="9.5" fontWeight="900" fill="#0f172a">
+                                  Tỉ lệ 1 : {scaleDenominator.toLocaleString('vi-VN')}
+                                </text>
+                                <rect x="12" y="22" width="70" height="6" fill="#0f172a" />
+                                <rect x="82" y="22" width="70" height="6" fill="#ffffff" stroke="#0f172a" strokeWidth="0.8" />
+                                <text x="10" y="38" fontSize="8" fontWeight="bold" fill="#475569">0</text>
+                                <text x="75" y="38" fontSize="8" fontWeight="bold" fill="#475569">{(scaleDenominator / 100000).toFixed(0)} km</text>
+                                <text x="142" y="38" fontSize="8" fontWeight="bold" fill="#475569">{(scaleDenominator * 2 / 100000).toFixed(0)} km</text>
+                              </g>
+
+                              {/* La bàn chỉ hướng Bắc tại góc biển */}
+                              <g transform="translate(405, 40)">
+                                <circle cx="15" cy="15" r="14" fill="#ffffff" fillOpacity="0.9" stroke="#94a3b8" strokeWidth="1" />
+                                <polygon points="15,4 19,15 15,13 11,15" fill="#ef4444" />
+                                <polygon points="15,26 19,15 15,17 11,15" fill="#94a3b8" />
+                                <text x="12" y="2" fontSize="9" fontWeight="black" fill="#ef4444">N</text>
+                              </g>
+                            </svg>
                           </div>
                         </div>
                       </div>
 
-                      {/* Cụm Zoom + Xem bản đồ gốc */}
-                      <div className="absolute top-3 right-3 z-20 flex items-center gap-2">
-                        <InlineCanvasZoom
-                          scale={mapZoom}
-                          onZoomIn={() => setMapZoom((z) => Math.min(1.6, Number((z + 0.15).toFixed(2))))}
-                          onZoomOut={() => setMapZoom((z) => Math.max(0.85, Number((z - 0.15).toFixed(2))))}
-                          onReset={() => setMapZoom(1)}
-                          min={0.85}
-                        />
-                        <button
-                          onClick={() => setIsMapModalOpen(true)}
-                          className="bg-white/95 hover:bg-white text-slate-700 hover:text-amber-800 text-xs font-bold px-2.5 py-2 rounded-xl border border-slate-300 shadow-sm flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95 cursor-pointer"
-                          title="Xem toàn cảnh bản đồ hành chính thật phóng to"
-                        >
-                          <Maximize2 size={14} className="text-amber-600" />
-                          <span className="hidden sm:inline">Xem bản đồ gốc</span>
-                        </button>
-                      </div>
-
-                      <div
-                        className="relative h-full aspect-[453/640] max-w-full flex items-center justify-center transition-all duration-200"
-                        style={{
-                          height: `${Math.round(mapZoom * 100)}%`,
-                          maxWidth: mapZoom > 1 ? 'none' : '100%',
-                        }}
-                      >
-                        {/* Ảnh Bản Đồ Thật Nước Cộng hòa Xã hội Chủ nghĩa Việt Nam */}
-                        <img
-                          src={VIETNAM_REAL_MAP_URL}
-                          alt="Bản đồ hành chính thật Việt Nam"
-                          className="w-full h-full object-contain select-none rounded-xl"
-                          onError={(e) => {
-                            (e.currentTarget as HTMLImageElement).src = '/vietnam_real_map.jpg';
-                          }}
-                        />
-
-                        {/* Lớp phủ tương tác SVG khớp tuyệt đối tọa độ 453 x 640 của ảnh thật */}
-                        <svg
-                          className="absolute inset-0 w-full h-full pointer-events-auto"
-                          viewBox="0 0 453 640"
-                          preserveAspectRatio="xMidYMid meet"
-                        >
-                          {/* Đường nối đo lường tuyến đường đang chọn */}
-                          {(() => {
-                            const cityA = REAL_MAP_CITIES[currentPair.nameA];
-                            const cityB = REAL_MAP_CITIES[currentPair.nameB];
-                            if (!cityA || !cityB) return null;
-
-                            const midX = (cityA.x + cityB.x) / 2;
-                            const midY = (cityA.y + cityB.y) / 2;
-                            let bx = midX - 65;
-                            let by = midY - 16;
-                            if (selectedPairIndex === 0) { bx = midX - 65; by = midY - 32; }
-                            else if (selectedPairIndex === 1) { bx = midX - 70; by = midY - 6; }
-                            else if (selectedPairIndex === 2) { bx = midX + 10; by = midY - 6; }
-                            else if (selectedPairIndex === 3) { bx = midX - 65; by = midY - 26; }
-                            else if (selectedPairIndex === 4) { bx = midX - 75; by = midY - 14; }
-
-                            return (
-                              <g>
-                                {/* Vệt phát sáng ngoài */}
-                                <line
-                                  x1={cityA.x}
-                                  y1={cityA.y}
-                                  x2={cityB.x}
-                                  y2={cityB.y}
-                                  stroke="#f43f5e"
-                                  strokeWidth="7"
-                                  strokeLinecap="round"
-                                  opacity="0.35"
-                                />
-                                {/* Đường nét đứt khảo sát */}
-                                <line
-                                  x1={cityA.x}
-                                  y1={cityA.y}
-                                  x2={cityB.x}
-                                  y2={cityB.y}
-                                  stroke="#e11d48"
-                                  strokeWidth="2.5"
-                                  strokeLinecap="round"
-                                  strokeDasharray="5 3"
-                                />
-
-                                {/* Hộp thẻ hiển thị số đo thực tế */}
-                                <g transform={`translate(${bx}, ${by})`}>
-                                  <rect
-                                    x="0"
-                                    y="0"
-                                    width="135"
-                                    height="32"
-                                    rx="7"
-                                    fill="#ffffff"
-                                    fillOpacity="0.96"
-                                    stroke="#e11d48"
-                                    strokeWidth="1.8"
-                                    filter="drop-shadow(0 2px 5px rgba(0,0,0,0.2))"
-                                  />
-                                  <text x="8" y="14" fontSize="9.5" fontWeight="900" fill="#be123c">
-                                    📏 Đo được: {calculatedMapDistanceCm} cm
-                                  </text>
-                                  <text x="8" y="26" fontSize="8" fontWeight="bold" fill="#0f172a">
-                                    Thực tế: {currentPair.realDistanceKm} km
-                                  </text>
-                                </g>
-                              </g>
-                            );
-                          })()}
-
-                          {/* Điểm mốc các thành phố chính trên bản đồ thật */}
-                          {Object.values(REAL_MAP_CITIES).map((city) => {
-                            const isEndpoint = currentPair.nameA === city.name || currentPair.nameB === city.name;
-                            return (
-                              <g key={city.name} className="cursor-pointer">
-                                {isEndpoint ? (
-                                  <>
-                                    <circle cx={city.x} cy={city.y} r="10" fill="#e11d48" opacity="0.4" className="animate-ping" />
-                                    <circle cx={city.x} cy={city.y} r="6" fill="#e11d48" stroke="#ffffff" strokeWidth="2" />
-                                    <circle cx={city.x} cy={city.y} r="2" fill="#ffffff" />
-                                    <rect
-                                      x={city.x + city.badgeOffsetX}
-                                      y={city.y + city.badgeOffsetY}
-                                      width={city.name.length * 6.8 + 14}
-                                      height="18"
-                                      rx="4"
-                                      fill="#881337"
-                                      fillOpacity="0.95"
-                                      stroke="#ffffff"
-                                      strokeWidth="1"
-                                    />
-                                    <text
-                                      x={city.x + city.badgeOffsetX + 6}
-                                      y={city.y + city.badgeOffsetY + 12}
-                                      fontSize="9.5"
-                                      fontWeight="900"
-                                      fill="#ffffff"
-                                    >
-                                      {city.name}
-                                    </text>
-                                  </>
-                                ) : (
-                                  <>
-                                    <circle cx={city.x} cy={city.y} r="3.5" fill="#0284c7" stroke="#ffffff" strokeWidth="1.2" />
-                                  </>
-                                )}
-                              </g>
-                            );
-                          })}
-
-                          {/* Thước đo tỉ lệ (Scale bar) chuẩn đặt tại vùng biển thoáng */}
-                          <g transform="translate(255, 395)">
-                            <rect
-                              x="0"
-                              y="0"
-                              width="180"
-                              height="44"
-                              rx="8"
-                              fill="#ffffff"
-                              fillOpacity="0.95"
-                              stroke="#cbd5e1"
-                              strokeWidth="1.5"
-                            />
-                            <text x="12" y="16" fontSize="9.5" fontWeight="900" fill="#0f172a">
-                              Tỉ lệ 1 : {scaleDenominator.toLocaleString('vi-VN')}
-                            </text>
-                            <rect x="12" y="22" width="70" height="6" fill="#0f172a" />
-                            <rect x="82" y="22" width="70" height="6" fill="#ffffff" stroke="#0f172a" strokeWidth="0.8" />
-                            <text x="10" y="38" fontSize="8" fontWeight="bold" fill="#475569">0</text>
-                            <text x="75" y="38" fontSize="8" fontWeight="bold" fill="#475569">{(scaleDenominator / 100000).toFixed(0)} km</text>
-                            <text x="142" y="38" fontSize="8" fontWeight="bold" fill="#475569">{(scaleDenominator * 2 / 100000).toFixed(0)} km</text>
-                          </g>
-
-                          {/* La bàn chỉ hướng Bắc tại góc biển */}
-                          <g transform="translate(405, 40)">
-                            <circle cx="15" cy="15" r="14" fill="#ffffff" fillOpacity="0.9" stroke="#94a3b8" strokeWidth="1" />
-                            <polygon points="15,4 19,15 15,13 11,15" fill="#ef4444" />
-                            <polygon points="15,26 19,15 15,17 11,15" fill="#94a3b8" />
-                            <text x="12" y="2" fontSize="9" fontWeight="black" fill="#ef4444">N</text>
-                          </g>
-                        </svg>
+                      {/* Thanh thông tin thước đo điện tử & hướng dẫn di chuyển chuột bên dưới bản đồ */}
+                      <div className="no-tv-scale bg-white/95 border-t border-amber-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0">
+                        <div className="flex items-center gap-1.5 font-bold text-slate-700">
+                          <Ruler size={14} className="text-rose-600 shrink-0" />
+                          <span>
+                            {currentPair.nameA} ➔ {currentPair.nameB}:
+                          </span>
+                          <span className="font-black text-rose-600">{calculatedMapDistanceCm} cm</span>
+                          <span className="text-slate-400">·</span>
+                          <span className="font-black text-sky-700">{currentPair.realDistanceKm} km thực tế</span>
+                        </div>
+                        <div className="flex items-center gap-1 text-amber-800 font-semibold">
+                          <Move size={13} className="shrink-0" />
+                          <span>
+                            {hoveredCity
+                              ? `Địa điểm: ${hoveredCity} (bấm để đo tuyến)`
+                              : mapZoom > 1
+                                ? 'Kéo chuột để di chuyển khắp bản đồ'
+                                : 'Phóng to để soi chi tiết & kéo chuột di chuyển'}
+                          </span>
+                        </div>
                       </div>
                     </div>
 

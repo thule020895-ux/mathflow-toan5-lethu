@@ -164,18 +164,18 @@ const SEARCH_DATABASE: SearchItem[] = [
   // --- TRẢI NGHIỆM VUI HỌC ---
   {
     id: 'fun-quiz',
-    title: 'Trắc Nghiệm Toán 5 Theo Chuyên Đề',
+    title: 'Luyện Tập Tương Tác · Trắc Nghiệm Toán 5',
     subtitle: 'Hệ thống câu hỏi trắc nghiệm rèn luyện kỹ năng, giải thích đáp án chi tiết và tự động chấm điểm',
     category: 'fun',
     categoryLabel: 'Vui Học & Trò Chơi',
     categoryColor: 'bg-blue-100 text-blue-800 border-blue-200',
     icon: '✨',
     keywords: [
-      'trắc nghiệm', 'trac nghiem', 'luyện tập', 'luyen tap', 'kiểm tra', 'tự chấm điểm',
-      'câu hỏi ôn tập', 'vui học', 'bài tập trắc nghiệm'
+      'luyện tập tương tác', 'luyen tap tuong tac', 'trắc nghiệm', 'trac nghiem', 'luyện tập', 'luyen tap',
+      'kiểm tra', 'tự chấm điểm', 'câu hỏi ôn tập', 'vui học', 'bài tập trắc nghiệm'
     ],
     tab: 'fun',
-    previewTags: ['Trắc nghiệm nhanh', 'Tự chấm điểm', 'Giải thích chi tiết']
+    previewTags: ['Luyện tập tương tác', 'Tự chấm điểm', 'Giải thích chi tiết']
   },
   {
     id: 'fun-match-game',
@@ -209,6 +209,24 @@ const SEARCH_DATABASE: SearchItem[] = [
     openPercentHunt: true,
     previewTags: ['Tìm giá trị %', '4 tình huống', 'Chế độ giáo viên']
   },
+  {
+    id: 'fun-interactive-games-hub',
+    title: 'Đấu Trường Trò Chơi (Bao gồm 8 Mini Game Tương Tác Mới)',
+    subtitle: 'Biệt đội Số thập phân, Mê cung Phân số, Thám tử Trung bình cộng, Nhà thám hiểm, Kiến trúc sư, Quy luật, Đổi số đo & Siêu thị Toán học',
+    category: 'fun',
+    categoryLabel: 'Đấu Trường Trò Chơi',
+    categoryColor: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+    icon: '🧩',
+    keywords: [
+      'đấu trường trò chơi', 'dau truong tro choi', 'trò chơi tương tác', 'tro choi tuong tac',
+      'biệt đội số thập phân', 'mê cung phân số', 'thám tử trung bình cộng',
+      'nhà thám hiểm toán học', 'kiến trúc sư tài ba', 'thợ săn quy luật',
+      'chuyên gia đổi số đo', 'siêu thị toán học'
+    ],
+    tab: 'fun',
+    funSubTab: 'game',
+    previewTags: ['8 trò chơi mới', 'Đấu trường trò chơi', 'Gợi ý thông minh']
+  },
 
   // --- CHINH PHỤC ĐỈNH CAO ---
   {
@@ -229,19 +247,19 @@ const SEARCH_DATABASE: SearchItem[] = [
   },
   {
     id: 'conquer-challenge',
-    title: '10 Bộ Đề Thử Thách Học Sinh Giỏi',
-    subtitle: 'Kho 10 bộ đề thi học sinh giỏi toán nâng cao, kèm sơ đồ hình vẽ SVG trực quan và lời giải chuẩn mực',
+    title: '20 Bộ Đề Thử Thách Học Sinh Giỏi',
+    subtitle: 'Kho 20 bộ đề thi học sinh giỏi toán nâng cao, kèm sơ đồ hình vẽ SVG trực quan và lời giải chuẩn mực',
     category: 'conquer',
     categoryLabel: 'Chinh Phục Đỉnh Cao',
     categoryColor: 'bg-amber-100 text-amber-900 border-amber-200',
     icon: '🏆',
     keywords: [
-      '10 bộ đề', 'thử thách', 'học sinh giỏi', 'toán nâng cao', 'đề thi', 'lời giải chi tiết',
+      '20 bộ đề', '10 bộ đề', 'thử thách', 'học sinh giỏi', 'toán nâng cao', 'đề thi', 'lời giải chi tiết',
       'sơ đồ svg', 'toán hsg', 'ôn thi học sinh giỏi'
     ],
     tab: 'conquer',
     conquerSubTab: 'challenge',
-    previewTags: ['10 Bộ đề HSG', 'Sơ đồ hình vẽ SVG', 'Bài giải từng bước']
+    previewTags: ['20 Bộ đề HSG', 'Sơ đồ hình vẽ SVG', 'Bài giải từng bước']
   },
 
   // --- CHI TIẾT 10 BỘ ĐỀ HSG ---
@@ -375,6 +393,136 @@ const SEARCH_DATABASE: SearchItem[] = [
     conquerSubTab: 'challenge',
     previewTags: ['Đề số 10', 'Tỉ lệ bản đồ', 'Thửa ruộng', 'Địa hình']
   },
+  {
+    id: 'challenge-set-11',
+    title: 'Đề 11: Bí mật Phép tính ngược',
+    subtitle: 'Phương pháp tính ngược từ cuối tìm số ban đầu qua nhiều bước biến đổi',
+    category: 'conquer',
+    categoryLabel: 'Bộ Đề Thử Thách',
+    categoryColor: 'bg-rose-100 text-rose-800 border-rose-200',
+    icon: '📝',
+    keywords: ['đề 11', 'tính ngược', 'phép tính ngược', 'tìm số ban đầu'],
+    tab: 'conquer',
+    conquerSubTab: 'challenge',
+    previewTags: ['Đề số 11', 'Tính ngược từ cuối']
+  },
+  {
+    id: 'challenge-set-12',
+    title: 'Đề 12: Thám tử Giả thiết tạm',
+    subtitle: 'Phương pháp giả thiết tạm, tính phần chênh lệch để tìm hai đại lượng',
+    category: 'conquer',
+    categoryLabel: 'Bộ Đề Thử Thách',
+    categoryColor: 'bg-rose-100 text-rose-800 border-rose-200',
+    icon: '📝',
+    keywords: ['đề 12', 'giả thiết tạm', 'gà và thỏ', 'chênh lệch'],
+    tab: 'conquer',
+    conquerSubTab: 'challenge',
+    previewTags: ['Đề số 12', 'Giả thiết tạm']
+  },
+  {
+    id: 'challenge-set-13',
+    title: 'Đề 13: Chuyên gia Rút về đơn vị',
+    subtitle: 'Rút về một đơn vị cho bài toán tỉ lệ thuận, tỉ lệ nghịch và nhiều đại lượng',
+    category: 'conquer',
+    categoryLabel: 'Bộ Đề Thử Thách',
+    categoryColor: 'bg-rose-100 text-rose-800 border-rose-200',
+    icon: '📝',
+    keywords: ['đề 13', 'rút về đơn vị', 'tỉ lệ thuận', 'tỉ lệ nghịch'],
+    tab: 'conquer',
+    conquerSubTab: 'challenge',
+    previewTags: ['Đề số 13', 'Rút về đơn vị']
+  },
+  {
+    id: 'challenge-set-14',
+    title: 'Đề 14: Biệt đội Hoàn thành công việc',
+    subtitle: 'Bài toán công việc chung và công việc riêng, vòi nước chảy vào – chảy ra',
+    category: 'conquer',
+    categoryLabel: 'Bộ Đề Thử Thách',
+    categoryColor: 'bg-rose-100 text-rose-800 border-rose-200',
+    icon: '📝',
+    keywords: ['đề 14', 'công việc chung', 'làm chung làm riêng', 'vòi nước'],
+    tab: 'conquer',
+    conquerSubTab: 'challenge',
+    previewTags: ['Đề số 14', 'Công việc chung – riêng']
+  },
+  {
+    id: 'challenge-set-15',
+    title: 'Đề 15: Thám tử Trang sách',
+    subtitle: 'Đếm chữ số đánh số trang sách và tìm số trang sách từ tổng chữ số',
+    category: 'conquer',
+    categoryLabel: 'Bộ Đề Thử Thách',
+    categoryColor: 'bg-rose-100 text-rose-800 border-rose-200',
+    icon: '📝',
+    keywords: ['đề 15', 'trang sách', 'số chữ số', 'đánh số trang'],
+    tab: 'conquer',
+    conquerSubTab: 'challenge',
+    previewTags: ['Đề số 15', 'Trang sách & chữ số']
+  },
+  {
+    id: 'challenge-set-16',
+    title: 'Đề 16: Nhà thông thái Phương pháp thế',
+    subtitle: 'Thay thế đại lượng bằng biểu thức tương đương để giải toán',
+    category: 'conquer',
+    categoryLabel: 'Bộ Đề Thử Thách',
+    categoryColor: 'bg-rose-100 text-rose-800 border-rose-200',
+    icon: '📝',
+    keywords: ['đề 16', 'phương pháp thế', 'thay thế đại lượng'],
+    tab: 'conquer',
+    conquerSubTab: 'challenge',
+    previewTags: ['Đề số 16', 'Phương pháp thế']
+  },
+  {
+    id: 'challenge-set-17',
+    title: 'Đề 17: Cao thủ Tính nhanh',
+    subtitle: 'Tính thuận tiện bằng tính chất giao hoán, kết hợp và phân phối',
+    category: 'conquer',
+    categoryLabel: 'Bộ Đề Thử Thách',
+    categoryColor: 'bg-rose-100 text-rose-800 border-rose-200',
+    icon: '📝',
+    keywords: ['đề 17', 'tính nhanh', 'tính thuận tiện', 'tính chất phép tính'],
+    tab: 'conquer',
+    conquerSubTab: 'challenge',
+    previewTags: ['Đề số 17', 'Tính thuận tiện']
+  },
+  {
+    id: 'challenge-set-18',
+    title: 'Đề 18: Kỹ sư Trồng cây',
+    subtitle: 'Toán trồng cây hai đầu, một đầu, không đầu và đường khép kín',
+    category: 'conquer',
+    categoryLabel: 'Bộ Đề Thử Thách',
+    categoryColor: 'bg-rose-100 text-rose-800 border-rose-200',
+    icon: '📝',
+    keywords: ['đề 18', 'trồng cây', 'khoảng cách', 'đường khép kín'],
+    tab: 'conquer',
+    conquerSubTab: 'challenge',
+    previewTags: ['Đề số 18', 'Toán trồng cây']
+  },
+  {
+    id: 'challenge-set-19',
+    title: 'Đề 19: Cỗ máy Thời gian',
+    subtitle: 'Các bài toán tuổi tác qua các mốc thời gian và hiệu số tuổi không đổi',
+    category: 'conquer',
+    categoryLabel: 'Bộ Đề Thử Thách',
+    categoryColor: 'bg-rose-100 text-rose-800 border-rose-200',
+    icon: '📝',
+    keywords: ['đề 19', 'tuổi tác', 'toán tuổi', 'hiệu tuổi không đổi'],
+    tab: 'conquer',
+    conquerSubTab: 'challenge',
+    previewTags: ['Đề số 19', 'Toán tuổi tác']
+  },
+  {
+    id: 'challenge-set-20',
+    title: 'Đề 20: Giải mã Cấu tạo số',
+    subtitle: 'Tìm số, phân tích hàng lớp, viết thêm chữ số và dịch chuyển dấu phẩy',
+    category: 'conquer',
+    categoryLabel: 'Bộ Đề Thử Thách',
+    categoryColor: 'bg-rose-100 text-rose-800 border-rose-200',
+    icon: '📝',
+    keywords: ['đề 20', 'cấu tạo số', 'tìm số', 'chữ số', 'dấu phẩy'],
+    tab: 'conquer',
+    conquerSubTab: 'challenge',
+    previewTags: ['Đề số 20', 'Cấu tạo số']
+  },
 
   // --- CÔNG CỤ & TIỆN ÍCH KHÁC ---
   {
@@ -438,7 +586,7 @@ const POPULAR_SEARCH_TAGS = [
   'Tổng - Tỉ số',
   'Phần trăm %',
   'Đổi đơn vị',
-  '10 Bộ đề HSG',
+  '20 Bộ đề HSG',
   'Quy luật dãy số'
 ];
 
@@ -519,7 +667,7 @@ export const AppSearchModal: React.FC<AppSearchModalProps> = ({ isOpen, onClose,
                   </span>
                 </h3>
                 <p className="text-[11px] text-emerald-100">
-                  Tìm nhanh 6 chuyên đề, 10 bộ đề thi, đấu trường Chuông Vàng và các bảng công thức
+                  Tìm nhanh 6 chuyên đề, 20 bộ đề thi, đấu trường Chuông Vàng và các bảng công thức
                 </p>
               </div>
             </div>
@@ -592,7 +740,7 @@ export const AppSearchModal: React.FC<AppSearchModalProps> = ({ isOpen, onClose,
                   : 'bg-white text-slate-700 hover:bg-slate-200/80 border border-slate-200'
               }`}
             >
-              🏆 Chuông Vàng & 10 Bộ đề HSG
+              🏆 Chuông Vàng & 20 Bộ đề HSG
             </button>
             <button
               onClick={() => setSelectedCategory('fun')}

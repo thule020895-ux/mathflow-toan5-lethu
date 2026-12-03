@@ -31,6 +31,9 @@ import confetti from 'canvas-confetti';
 import MascotCompanion from './MascotCompanion';
 import ArenaIllustration, { renderMathUnitText } from './ArenaIllustrations';
 import PercentHuntGame from './PercentHuntGame';
+import InteractiveGamesHub from './InteractiveGamesHub';
+import { INTERACTIVE_GAMES, InteractiveGameId } from './interactiveGamesBank';
+import { InteractiveGameIcon } from './InteractiveGameVisuals';
 import { playCorrectSound, playWrongSound } from './gameSoundEffects';
 import {
   GameType,
@@ -80,6 +83,7 @@ const formatCountdown = (seconds: number): string => {
 
 const GamePanel: React.FC<GamePanelProps> = ({ openPercentHuntSignal = 0 }) => {
   const [isPercentHuntOpen, setIsPercentHuntOpen] = useState(openPercentHuntSignal > 0);
+  const [activeInteractiveGameId, setActiveInteractiveGameId] = useState<InteractiveGameId | null>(null);
   const [selectedGame, setSelectedGame] = useState<GameType | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [questions, setQuestions] = useState<ArenaQuestion[]>([]);
@@ -117,6 +121,7 @@ const GamePanel: React.FC<GamePanelProps> = ({ openPercentHuntSignal = 0 }) => {
     if (openPercentHuntSignal > 0) {
       clearPendingTimeouts();
       setIsPlaying(false);
+      setActiveInteractiveGameId(null);
       setIsPercentHuntOpen(true);
     }
   }, [openPercentHuntSignal]);
@@ -227,6 +232,15 @@ const GamePanel: React.FC<GamePanelProps> = ({ openPercentHuntSignal = 0 }) => {
     return <PercentHuntGame onBack={() => setIsPercentHuntOpen(false)} />;
   }
 
+  if (activeInteractiveGameId) {
+    return (
+      <InteractiveGamesHub
+        initialGameId={activeInteractiveGameId}
+        onBackToArena={() => setActiveInteractiveGameId(null)}
+      />
+    );
+  }
+
   // ==================== MÀN HÌNH CHỌN THỬ THÁCH (GIỮ NGUYÊN GIAO DIỆN) ====================
   if (!isPlaying) {
     return (
@@ -267,12 +281,40 @@ const GamePanel: React.FC<GamePanelProps> = ({ openPercentHuntSignal = 0 }) => {
             </div>
           </motion.button>
 
+          {INTERACTIVE_GAMES.map((game, idx) => (
+            <motion.button
+              key={game.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: (idx + 1) * 0.03 }}
+              onClick={() => setActiveInteractiveGameId(game.id)}
+              className="group bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-lg hover:border-teal-400 transition-all text-left flex items-center gap-4 relative overflow-hidden cursor-pointer"
+            >
+              <div
+                className={`${game.accentBg} p-3.5 rounded-xl text-white shadow-md group-hover:scale-105 transition-transform shrink-0 flex items-center justify-center`}
+              >
+                <InteractiveGameIcon gameId={game.id} size={24} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h4 className="font-extrabold text-slate-800 text-base leading-tight mb-1">
+                  {game.title}
+                </h4>
+                <p className="text-slate-500 text-xs leading-relaxed line-clamp-2 font-medium">
+                  {game.shortDesc}
+                </p>
+              </div>
+              <div className="absolute right-3.5 bottom-3.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                <ChevronRight className="text-teal-600" size={18} />
+              </div>
+            </motion.button>
+          ))}
+
           {GAMES.map((game, idx) => (
             <motion.button
               key={game.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: idx * 0.04 }}
+              transition={{ delay: (idx + INTERACTIVE_GAMES.length + 1) * 0.025 }}
               onClick={() => startGame(game.id)}
               className="group bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-lg hover:border-sky-300 transition-all text-left flex items-center gap-4 relative overflow-hidden cursor-pointer"
             >
