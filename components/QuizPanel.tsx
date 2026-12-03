@@ -16,7 +16,8 @@ import {
   Sparkles,
   Layers,
   Volume2,
-  VolumeX
+  VolumeX,
+  BookmarkCheck
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import MascotCompanion from './MascotCompanion';
@@ -94,6 +95,7 @@ const QuizPanel: React.FC = () => {
 
   const [currentIdx, setCurrentIdx] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
+  const [fillInput, setFillInput] = useState('');
   const [showMethodHint, setShowMethodHint] = useState(false);
   const [showScratchpad, setShowScratchpad] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -132,6 +134,7 @@ const QuizPanel: React.FC = () => {
   const resetQuestionState = () => {
     setCurrentIdx(0);
     setSelectedOption(null);
+    setFillInput('');
     setShowMethodHint(false);
     setShowScratchpad(false);
     setSessionCorrect(0);
@@ -191,10 +194,55 @@ const QuizPanel: React.FC = () => {
     }
   };
 
+  const normalizeFillAnswer = (raw: string, unit?: string): string => {
+    let normalized = raw.trim().toLowerCase().replace(/\s+/g, ' ');
+    if (unit) {
+      const unitLower = unit.trim().toLowerCase();
+      if (unitLower && normalized.endsWith(unitLower)) {
+        normalized = normalized.slice(0, normalized.length - unitLower.length).trim();
+      }
+    }
+    return normalized
+      .replace(/\s*\/\s*/g, '/')
+      .replace(/,/g, '.')
+      .replace(/\s+/g, '');
+  };
+
+  const handleSubmitFill = () => {
+    if (selectedOption !== null || !activeDomain) return;
+    const currentQ = setQuestions[currentIdx];
+    if (!currentQ || !fillInput.trim()) return;
+
+    const userNorm = normalizeFillAnswer(fillInput, currentQ.inputUnit);
+    const validList = currentQ.acceptedAnswers ?? [currentQ.options[currentQ.correctAnswer]];
+    const isCorrect = validList.some(
+      (ans) => normalizeFillAnswer(ans, currentQ.inputUnit) === userNorm
+    );
+
+    setSelectedOption(isCorrect ? currentQ.correctAnswer : -1);
+    setSessionAnswered((prev) => prev + 1);
+
+    if (isCorrect) {
+      playCorrectSound(soundEnabled);
+      setSessionCorrect((prev) => prev + 1);
+      if (!solvedIds[currentQ.id]) {
+        setSolvedIds((prev) => ({ ...prev, [currentQ.id]: true }));
+        setDomainStars((prev) => ({
+          ...prev,
+          [activeDomain.id]: prev[activeDomain.id] + 10
+        }));
+      }
+    } else {
+      playWrongSound(soundEnabled);
+      setShowMethodHint(true);
+    }
+  };
+
   const handleNextQuestion = () => {
     if (currentIdx < setQuestions.length - 1) {
       setCurrentIdx((prev) => prev + 1);
       setSelectedOption(null);
+      setFillInput('');
       setShowMethodHint(false);
     } else {
       setIsFinished(true);
@@ -511,7 +559,11 @@ const QuizPanel: React.FC = () => {
                 <div className="flex items-center gap-3 text-xs sm:text-sm font-extrabold tabular-nums">
                   <span
                     className={
-                      currentQ.difficulty === 'Thông hiểu' ? 'text-sky-700' : 'text-amber-700'
+                      currentQ.difficulty === 'Nhận biết'
+                        ? 'text-emerald-700'
+                        : currentQ.difficulty === 'Thông hiểu'
+                        ? 'text-sky-700'
+                        : 'text-amber-700'
                     }
                   >
                     {currentQ.difficulty}
@@ -616,58 +668,110 @@ const QuizPanel: React.FC = () => {
                   )}
                 </AnimatePresence>
 
-                {/* 4 Nút đáp án A, B, C, D lớn dễ chạm trên điện thoại */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  {currentQ.options.map((option, idx) => {
-                    const isSelected = selectedOption === idx;
-                    const isCorrectOpt = idx === currentQ.correctAnswer;
-
-                    let cardStyle =
-                      'bg-white border-slate-200 text-slate-900 hover:border-slate-400 hover:bg-slate-50 active:scale-[0.99]';
-
-                    if (isChecked) {
-                      if (isCorrectOpt) {
-                        cardStyle = 'bg-emerald-50 border-emerald-500 text-emerald-950';
-                      } else if (isSelected && !isCorrectOpt) {
-                        cardStyle = 'bg-rose-50 border-rose-500 text-rose-950';
-                      } else {
-                        cardStyle = 'bg-white border-slate-200 text-slate-400 opacity-70';
-                      }
-                    }
-
-                    return (
-                      <button
-                        key={idx}
-                        type="button"
-                        disabled={isChecked}
-                        onClick={() => handlePickOption(idx)}
-                        className={`min-h-[56px] p-4 rounded-2xl border-2 text-left font-bold transition-all flex items-center justify-between gap-3 cursor-pointer disabled:cursor-default ${cardStyle}`}
-                      >
-                        <div className="flex items-center gap-3.5 min-w-0">
-                          <span
-                            className={`w-8 h-8 rounded-xl text-sm font-black flex items-center justify-center shrink-0 ${
-                              isChecked && isCorrectOpt
-                                ? 'bg-emerald-600 text-white'
-                                : isChecked && isSelected && !isCorrectOpt
-                                ? 'bg-rose-600 text-white'
-                                : 'bg-slate-100 text-slate-800'
-                            }`}
-                          >
-                            {OPTION_LABELS[idx]}
+                {/* Khu vực trả lời: Điền kết quả hoặc 4 lựa chọn A, B, C, D */}
+                {currentQ.inputMode === 'fill' ? (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      handleSubmitFill();
+                    }}
+                    className="space-y-3"
+                  >
+                    <label
+                      htmlFor={`fill-answer-${currentQ.id}`}
+                      className="block text-xs sm:text-sm font-black uppercase tracking-wider text-slate-600"
+                    >
+                      Nhập kết quả của em
+                    </label>
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                      <div className="flex-1 flex items-center gap-2">
+                        <input
+                          id={`fill-answer-${currentQ.id}`}
+                          type="text"
+                          value={fillInput}
+                          disabled={isChecked}
+                          onChange={(e) => setFillInput(e.target.value)}
+                          placeholder={currentQ.inputPlaceholder ?? 'Nhập đáp số...'}
+                          className={`w-full min-h-[54px] px-4 py-3 rounded-2xl border-2 text-base sm:text-lg font-bold outline-none transition-all ${
+                            isChecked
+                              ? selectedOption === currentQ.correctAnswer
+                                ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
+                                : 'bg-rose-50 border-rose-500 text-rose-950'
+                              : 'bg-white border-slate-300 text-slate-900 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10'
+                          }`}
+                        />
+                        {currentQ.inputUnit && (
+                          <span className="px-3.5 py-3 min-h-[54px] rounded-2xl bg-slate-100 border border-slate-200 text-slate-700 font-black text-sm sm:text-base flex items-center shrink-0">
+                            {currentQ.inputUnit}
                           </span>
-                          <span className="text-base sm:text-lg leading-snug">{option}</span>
-                        </div>
+                        )}
+                      </div>
 
-                        {isChecked && isCorrectOpt && (
-                          <CheckCircle2 size={22} className="text-emerald-600 shrink-0" />
-                        )}
-                        {isChecked && isSelected && !isCorrectOpt && (
-                          <XCircle size={22} className="text-rose-600 shrink-0" />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
+                      {!isChecked && (
+                        <button
+                          type="submit"
+                          disabled={!fillInput.trim()}
+                          className={`min-h-[54px] px-6 py-3 rounded-2xl font-black text-sm sm:text-base shadow-sm transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${activeDomain.ctaClass}`}
+                        >
+                          <CheckCircle2 size={18} />
+                          <span>Kiểm tra đáp án</span>
+                        </button>
+                      )}
+                    </div>
+                  </form>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    {currentQ.options.map((option, idx) => {
+                      const isSelected = selectedOption === idx;
+                      const isCorrectOpt = idx === currentQ.correctAnswer;
+
+                      let cardStyle =
+                        'bg-white border-slate-200 text-slate-900 hover:border-slate-400 hover:bg-slate-50 active:scale-[0.99]';
+
+                      if (isChecked) {
+                        if (isCorrectOpt) {
+                          cardStyle = 'bg-emerald-50 border-emerald-500 text-emerald-950';
+                        } else if (isSelected && !isCorrectOpt) {
+                          cardStyle = 'bg-rose-50 border-rose-500 text-rose-950';
+                        } else {
+                          cardStyle = 'bg-white border-slate-200 text-slate-400 opacity-70';
+                        }
+                      }
+
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          disabled={isChecked}
+                          onClick={() => handlePickOption(idx)}
+                          className={`min-h-[56px] p-4 rounded-2xl border-2 text-left font-bold transition-all flex items-center justify-between gap-3 cursor-pointer disabled:cursor-default ${cardStyle}`}
+                        >
+                          <div className="flex items-center gap-3.5 min-w-0">
+                            <span
+                              className={`w-8 h-8 rounded-xl text-sm font-black flex items-center justify-center shrink-0 ${
+                                isChecked && isCorrectOpt
+                                  ? 'bg-emerald-600 text-white'
+                                  : isChecked && isSelected && !isCorrectOpt
+                                  ? 'bg-rose-600 text-white'
+                                  : 'bg-slate-100 text-slate-800'
+                              }`}
+                            >
+                              {OPTION_LABELS[idx]}
+                            </span>
+                            <span className="text-base sm:text-lg leading-snug">{option}</span>
+                          </div>
+
+                          {isChecked && isCorrectOpt && (
+                            <CheckCircle2 size={22} className="text-emerald-600 shrink-0" />
+                          )}
+                          {isChecked && isSelected && !isCorrectOpt && (
+                            <XCircle size={22} className="text-rose-600 shrink-0" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               {/* Giải thích chi tiết từng bước hiển thị ngay sau khi chọn đáp án */}
@@ -696,8 +800,13 @@ const QuizPanel: React.FC = () => {
                           <span className="text-rose-900 font-black text-base">
                             Chưa chính xác! Đáp án đúng là{' '}
                             <strong className="underline">
-                              {OPTION_LABELS[currentQ.correctAnswer]}.{' '}
-                              {currentQ.options[currentQ.correctAnswer]}
+                              {currentQ.inputMode === 'fill'
+                                ? `${currentQ.options[currentQ.correctAnswer]}${
+                                    currentQ.inputUnit ? ` ${currentQ.inputUnit}` : ''
+                                  }`
+                                : `${OPTION_LABELS[currentQ.correctAnswer]}. ${
+                                    currentQ.options[currentQ.correctAnswer]
+                                  }`}
                             </strong>
                           </span>
                         </>
@@ -720,6 +829,16 @@ const QuizPanel: React.FC = () => {
                         ))}
                       </ul>
                     </div>
+
+                    {currentQ.rememberNote && (
+                      <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-2.5 text-sm sm:text-base text-amber-950 leading-relaxed">
+                        <BookmarkCheck size={18} className="text-amber-600 shrink-0 mt-0.5" />
+                        <div>
+                          <span className="font-black">Ghi nhớ kiến thức: </span>
+                          <span className="font-medium">{currentQ.rememberNote}</span>
+                        </div>
+                      </div>
+                    )}
 
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <MascotCompanion

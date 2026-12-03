@@ -1,7 +1,7 @@
 import { DiagramId } from './PracticeIllustrations';
 
 export type DomainId = 'numbers' | 'geometry' | 'stats';
-export type DifficultyLevel = 'Thông hiểu' | 'Vận dụng';
+export type DifficultyLevel = 'Nhận biết' | 'Thông hiểu' | 'Vận dụng';
 
 export interface PracticeSetMeta {
   id: string;
@@ -18,14 +18,19 @@ export interface QuizQuestion {
   difficulty: DifficultyLevel;
   text: string;
   diagramId?: DiagramId;
+  inputMode?: 'mcq' | 'fill';
+  acceptedAnswers?: string[];
+  inputPlaceholder?: string;
+  inputUnit?: string;
   options: string[];
   correctAnswer: number;
   methodHint: string;
   steps: string[];
+  rememberNote?: string;
 }
 
 export const PRACTICE_SETS: PracticeSetMeta[] = [
-  // Mạch 1: Số và Phép tính (5 Bộ đề)
+  // Mạch 1: Số và Phép tính (7 Bộ đề)
   {
     id: 'set_num_1',
     domain: 'numbers',
@@ -60,6 +65,20 @@ export const PRACTICE_SETS: PracticeSetMeta[] = [
     setNumber: 5,
     title: 'Tìm số trung bình cộng',
     description: 'Tính số trung bình cộng, tìm giá trị chưa biết và toán tổng hợp.'
+  },
+  {
+    id: 'set_num_6',
+    domain: 'numbers',
+    setNumber: 6,
+    title: 'Cao thủ làm tròn số thập phân',
+    description: 'Làm tròn đến hàng đơn vị, phần mười, phần trăm, phần nghìn và phát hiện lỗi.'
+  },
+  {
+    id: 'set_num_7',
+    domain: 'numbers',
+    setNumber: 7,
+    title: 'Siêu sao phân số',
+    description: 'Rút gọn, quy đồng, so sánh, bốn phép tính, biểu thức và giải toán phân số.'
   },
 
   // Mạch 2: Hình học và Đo lường (4 Bộ đề)
@@ -1928,5 +1947,378 @@ export const QUESTION_BANK: QuizQuestion[] = [
       'Tổng số lượt quay là: 180 + 220 + 200 = 600 (lượt).',
       'Tỉ số phần trăm lượt trúng thưởng chung là: 180 : 600 = 0,3 = 30%.'
     ]
+  },
+
+  // =====================================================================
+  // MẠCH 1: SỐ VÀ PHÉP TÍNH — BỘ ĐỀ 6 (Cao thủ làm tròn số thập phân)
+  // =====================================================================
+  {
+    id: 111,
+    domain: 'numbers',
+    setId: 'set_num_6',
+    difficulty: 'Nhận biết',
+    text: 'Khi làm tròn số thập phân 24,386 đến hàng phần mười, ta giữ lại đến hàng phần mười và xét chữ số đứng ngay bên phải nó. Chữ số ở hàng phần mười và chữ số đứng ngay bên phải lần lượt là cặp nào?',
+    options: ['3 và 8', '2 và 4', '8 và 6', '4 và 3'],
+    correctAnswer: 0,
+    methodHint: 'Bước 1: Tìm chữ số đứng ngay sau dấu phẩy (hàng phần mười). Bước 2: Xem chữ số đứng ngay bên phải chữ số đó (hàng phần trăm).',
+    steps: [
+      'Quy tắc: Muốn làm tròn số thập phân đến hàng phần mười, ta xác định chữ số ở hàng phần mười rồi xét chữ số ở hàng phần trăm (ngay bên phải).',
+      'Trong số 24,386: chữ số đứng ngay sau dấu phẩy là 3 (hàng phần mười); chữ số đứng ngay bên phải chữ số 3 là 8 (hàng phần trăm).',
+      'Đáp số: 3 và 8.'
+    ],
+    rememberNote: 'Các hàng sau dấu phẩy từ trái sang phải lần lượt là: hàng phần mười, hàng phần trăm, hàng phần nghìn.'
+  },
+  {
+    id: 112,
+    domain: 'numbers',
+    setId: 'set_num_6',
+    difficulty: 'Nhận biết',
+    text: 'Làm tròn số thập phân 17,48 đến hàng đơn vị (số tự nhiên gần nhất), ta được kết quả là bao nhiêu?',
+    options: ['17', '18', '17,5', '17,4'],
+    correctAnswer: 0,
+    methodHint: 'Bước 1: Xác định chữ số hàng đơn vị đứng ngay trước dấu phẩy. Bước 2: Chỉ xét chữ số đứng ngay bên phải nó (hàng phần mười) xem bé hơn 5 hay từ 5 trở lên.',
+    steps: [
+      'Quy tắc: Khi làm tròn đến hàng đơn vị, ta xét chữ số hàng phần mười. Nếu bé hơn 5 thì giữ nguyên phần nguyên; nếu từ 5 trở lên thì tăng hàng đơn vị thêm 1 rồi bỏ phần thập phân.',
+      'Số 17,48 có chữ số hàng phần mười là 4. Vì 4 < 5 nên ta giữ nguyên phần nguyên là 17 và bỏ phần thập phân.',
+      'Đáp số: 17.'
+    ],
+    rememberNote: 'Không làm tròn dây chuyền từ hàng phần trăm sang hàng phần mười rồi lên hàng đơn vị; luôn xét trực tiếp chữ số ngay bên phải hàng cần làm tròn.'
+  },
+  {
+    id: 113,
+    domain: 'numbers',
+    setId: 'set_num_6',
+    difficulty: 'Nhận biết',
+    inputMode: 'fill',
+    acceptedAnswers: ['8,7', '8.7'],
+    inputPlaceholder: 'Ví dụ: 8,7',
+    text: 'Điền kết quả thích hợp: Làm tròn số thập phân 8,672 đến hàng phần mười ta được số nào?',
+    options: ['8,7', '8,6', '9', '8,67'],
+    correctAnswer: 0,
+    methodHint: 'Bước 1: Tìm chữ số hàng phần mười của 8,672. Bước 2: Quan sát chữ số hàng phần trăm ngay bên phải; nếu từ 5 trở lên thì tăng hàng phần mười thêm 1 và bỏ các chữ số sau nó.',
+    steps: [
+      'Quy tắc: Khi làm tròn đến hàng phần mười, ta xét chữ số ở hàng phần trăm (ngay bên phải hàng phần mười).',
+      'Số 8,672 có chữ số hàng phần mười là 6 và chữ số hàng phần trăm là 7. Vì 7 > 5 nên ta tăng chữ số 6 thêm 1 thành 7, bỏ các chữ số phía sau.',
+      'Đáp số: 8,7.'
+    ],
+    rememberNote: 'Khi chữ số đứng ngay bên phải hàng cần làm tròn là 5, 6, 7, 8 hoặc 9 thì ta làm tròn lên (tăng thêm 1 đơn vị ở hàng cần làm tròn).'
+  },
+  {
+    id: 114,
+    domain: 'numbers',
+    setId: 'set_num_6',
+    difficulty: 'Thông hiểu',
+    text: 'Làm tròn số thập phân 45,265 đến hàng phần trăm, ta được kết quả đúng là số nào?',
+    options: ['45,26', '45,27', '45,3', '45,265'],
+    correctAnswer: 1,
+    methodHint: 'Bước 1: Xác định chữ số hàng phần trăm (chữ số thứ hai sau dấu phẩy). Bước 2: Xét chữ số hàng phần nghìn ngay bên phải nó và áp dụng quy tắc khi gặp chữ số 5.',
+    steps: [
+      'Quy tắc: Khi chữ số đứng ngay bên phải hàng cần làm tròn bằng 5, ta vẫn làm tròn lên (tăng chữ số hàng cần làm tròn thêm 1 đơn vị).',
+      'Số 45,265 có chữ số hàng phần trăm là 6, chữ số hàng phần nghìn ngay bên phải là 5. Ta tăng 6 thêm 1 thành 7 và bỏ chữ số 5 phía sau.',
+      'Đáp số: 45,27.'
+    ],
+    rememberNote: 'Chỉ giữ nguyên hàng cần làm tròn khi chữ số ngay bên phải là 0, 1, 2, 3 hoặc 4; gặp chữ số 5 ta làm tròn lên.'
+  },
+  {
+    id: 115,
+    domain: 'numbers',
+    setId: 'set_num_6',
+    difficulty: 'Thông hiểu',
+    text: 'Làm tròn số thập phân 3,14159 đến hàng phần nghìn, ta được số nào?',
+    options: ['3,141', '3,142', '3,14', '3,15'],
+    correctAnswer: 1,
+    methodHint: 'Bước 1: Đếm đến chữ số thứ ba sau dấu phẩy để tìm hàng phần nghìn. Bước 2: Quan sát chữ số thứ tư sau dấu phẩy để quyết định giữ nguyên hay tăng 1.',
+    steps: [
+      'Quy tắc: Muốn làm tròn đến hàng phần nghìn, ta xác định chữ số thứ ba sau dấu phẩy (hàng phần nghìn) và xét chữ số thứ tư sau dấu phẩy.',
+      'Trong số 3,14159, chữ số hàng phần nghìn là 1, chữ số đứng ngay bên phải nó là 5. Vì 5 ≥ 5 nên ta tăng 1 thêm 1 thành 2 và bỏ các chữ số phía sau.',
+      'Đáp số: 3,142.'
+    ],
+    rememberNote: 'Số thập phân sau khi làm tròn đến hàng phần nghìn có phần thập phân gồm ba chữ số (phần mười, phần trăm, phần nghìn).'
+  },
+  {
+    id: 116,
+    domain: 'numbers',
+    setId: 'set_num_6',
+    difficulty: 'Thông hiểu',
+    text: 'Bạn Nam làm tròn số 12,964 đến hàng phần mười và viết kết quả là 12,10. Nhận xét nào sau đây phát hiện và sửa đúng lỗi sai của Nam?',
+    options: [
+      'Nam làm sai vì khi tăng 9 phần mười thêm 1 phải nhớ 1 sang phần nguyên; kết quả đúng là 13.',
+      'Nam làm đúng vì 9 thêm 1 bằng 10 nên viết 12,10.',
+      'Nam làm sai vì chữ số hàng phần nghìn là 4 < 5 nên phải giữ nguyên thành 12,9.',
+      'Nam làm sai vì phải giữ lại hai chữ số phần thập phân thành 12,96.'
+    ],
+    correctAnswer: 0,
+    methodHint: 'Bước 1: Xét chữ số hàng phần trăm của 12,964. Bước 2: Khi cộng thêm 1 vào 9 phần mười thì 10 phần mười bằng 1 đơn vị, cần nhớ sang phần nguyên.',
+    steps: [
+      'Quy tắc: Nếu chữ số ở hàng cần làm tròn là 9 mà phải làm tròn lên (cộng thêm 1) thì ta viết 0 ở hàng đó và nhớ 1 sang hàng đứng ngay bên trái.',
+      'Số 12,964 có chữ số hàng phần mười là 9, chữ số hàng phần trăm là 6 (6 > 5) nên làm tròn lên: 12,9 + 0,1 = 13,0 = 13.',
+      'Nam viết 12,10 là sai vì đã quên nhớ 1 đơn vị sang hàng đơn vị (12 thành 13). Đáp số đúng: 13.'
+    ],
+    rememberNote: 'Khi làm tròn lên mà hàng cần làm tròn là chữ số 9, đừng quên nhớ 1 sang hàng liền trước bên trái.'
+  },
+  {
+    id: 117,
+    domain: 'numbers',
+    setId: 'set_num_6',
+    difficulty: 'Thông hiểu',
+    inputMode: 'fill',
+    acceptedAnswers: ['1', '1,0', '1.0'],
+    inputPlaceholder: 'Ví dụ: 1',
+    inputUnit: 'kg',
+    text: 'Điền kết quả thích hợp: Một hộp bánh cân nặng 0,958 kg. Khi làm tròn cân nặng hộp bánh đến hàng phần mười (theo đơn vị kg), ta được bao nhiêu ki-lô-gam?',
+    options: ['1', '0,9', '0,96', '0,10'],
+    correctAnswer: 0,
+    methodHint: 'Bước 1: Tìm chữ số hàng phần mười và hàng phần trăm của 0,958. Bước 2: Vì chữ số hàng phần trăm bằng 5, cộng 1 phần mười vào 0,9 rồi viết gọn kết quả.',
+    steps: [
+      'Quy tắc: Số 0,958 có chữ số hàng phần mười là 9 và chữ số hàng phần trăm là 5. Vì 5 ≥ 5 nên ta làm tròn lên.',
+      'Tăng 9 phần mười thêm 1 phần mười được 10 phần mười, tức là 1 đơn vị: 0,9 + 0,1 = 1,0 = 1.',
+      'Đáp số: 1 kg.'
+    ],
+    rememberNote: 'Số thập phân có phần thập phân chỉ toàn chữ số 0 như 1,0 có thể viết gọn thành số tự nhiên 1.'
+  },
+  {
+    id: 118,
+    domain: 'numbers',
+    setId: 'set_num_6',
+    difficulty: 'Vận dụng',
+    text: 'Trong hội khỏe Phù Đổng, thành tích chạy 100 m của ba bạn An, Bình, Chi lần lượt là 14,34 giây; 14,28 giây; 14,36 giây. Nếu làm tròn thời gian của mỗi bạn đến hàng phần mười, kết luận nào sau đây đúng?',
+    options: [
+      'Thời gian sau làm tròn của An và Bình đều là 14,3 giây; của Chi là 14,4 giây.',
+      'Thời gian sau làm tròn của An là 14,4 giây; Bình là 14,3 giây; Chi là 14,4 giây.',
+      'Thời gian sau làm tròn của Bình là 14,2 giây; An là 14,3 giây; Chi là 14,4 giây.',
+      'Cả ba bạn đều có thời gian sau làm tròn là 14,3 giây.'
+    ],
+    correctAnswer: 0,
+    methodHint: 'Bước 1: Áp dụng quy tắc làm tròn đến hàng phần mười cho từng số 14,34; 14,28; 14,36. Bước 2: Đối chiếu kết quả của cả ba bạn.',
+    steps: [
+      'Quy tắc: Để làm tròn đến hàng phần mười, ta xét chữ số ở hàng phần trăm.',
+      'Thời gian của An: 14,34 có chữ số hàng phần trăm là 4 (< 5) → làm tròn thành 14,3 giây.',
+      'Thời gian của Bình: 14,28 có chữ số hàng phần trăm là 8 (> 5) → làm tròn thành 14,3 giây.',
+      'Thời gian của Chi: 14,36 có chữ số hàng phần trăm là 6 (> 5) → làm tròn thành 14,4 giây.',
+      'Đáp số: Thời gian sau làm tròn của An và Bình đều là 14,3 giây; của Chi là 14,4 giây.'
+    ],
+    rememberNote: 'Hai số thập phân khác nhau (như 14,34 và 14,28) khi làm tròn đến cùng một hàng có thể cho ra kết quả bằng nhau.'
+  },
+  {
+    id: 119,
+    domain: 'numbers',
+    setId: 'set_num_6',
+    difficulty: 'Vận dụng',
+    text: 'Mẹ mua 2,4 kg cam với giá 28.500 đồng một ki-lô-gam. Trước khi trả tiền, mẹ ước lượng nhanh bằng cách làm tròn số ki-lô-gam cam đến hàng đơn vị rồi nhân với giá tiền. Hỏi số tiền ước lượng chênh lệch bao nhiêu đồng so với số tiền thực tế phải trả?',
+    options: ['11.400 đồng', '14.250 đồng', '5.700 đồng', '17.100 đồng'],
+    correctAnswer: 0,
+    methodHint: 'Bước 1: Tính số tiền đúng khi mua 2,4 kg cam. Bước 2: Làm tròn 2,4 kg đến hàng đơn vị để tính số tiền ước lượng. Bước 3: Tính hiệu giữa hai số tiền.',
+    steps: [
+      'Số tiền thực tế mẹ phải trả là: 2,4 × 28.500 = 68.400 (đồng).',
+      'Làm tròn 2,4 đến hàng đơn vị: vì chữ số hàng phần mười là 4 < 5 nên 2,4 kg làm tròn thành 2 kg.',
+      'Số tiền ước lượng là: 2 × 28.500 = 57.000 (đồng).',
+      'Số tiền chênh lệch là: 68.400 − 57.000 = 11.400 (đồng). Đáp số: 11.400 đồng.'
+    ],
+    rememberNote: 'Làm tròn số giúp ước lượng nhanh kết quả trong cuộc sống, tuy nhiên giá trị ước lượng sẽ có một khoảng sai lệch nhỏ so với thực tế.'
+  },
+  {
+    id: 120,
+    domain: 'numbers',
+    setId: 'set_num_6',
+    difficulty: 'Vận dụng',
+    inputMode: 'fill',
+    acceptedAnswers: ['6,54', '6.54'],
+    inputPlaceholder: 'Ví dụ: 6,54',
+    text: 'Điền kết quả thích hợp: Tìm số thập phân lớn nhất có hai chữ số ở phần thập phân sao cho khi làm tròn số đó đến hàng phần mười thì được 6,5.',
+    options: ['6,54', '6,49', '6,59', '6,55'],
+    correctAnswer: 0,
+    methodHint: 'Bước 1: Số có dạng 6,5□ làm tròn xuống được 6,5 sẽ lớn hơn các số có dạng 6,4□ làm tròn lên được 6,5. Bước 2: Chọn chữ số lớn nhất ở hàng phần trăm sao cho hàng phần mười vẫn giữ nguyên là 5.',
+    steps: [
+      'Quy tắc: Các số dạng 6,45; 6,46; ...; 6,49 và 6,50; 6,51; ...; 6,54 đều làm tròn đến hàng phần mười được 6,5.',
+      'Để tìm số lớn nhất, ta xét nhóm có hàng phần mười bằng 5 (dạng 6,5□). Muốn khi làm tròn không tăng thêm 1 vào hàng phần mười thì chữ số hàng phần trăm (□) phải bé hơn 5 (gồm 0, 1, 2, 3, 4).',
+      'Chữ số lớn nhất bé hơn 5 là 4. Vậy số cần tìm là 6,54. Đáp số: 6,54.'
+    ],
+    rememberNote: 'Số lớn nhất làm tròn về một giá trị cho trước là số giữ nguyên hàng làm tròn và đặt chữ số 4 vào hàng đứng ngay bên phải.'
+  },
+
+  // =====================================================================
+  // MẠCH 1: SỐ VÀ PHÉP TÍNH — BỘ ĐỀ 7 (Siêu sao phân số)
+  // =====================================================================
+  {
+    id: 121,
+    domain: 'numbers',
+    setId: 'set_num_7',
+    difficulty: 'Nhận biết',
+    text: 'Rút gọn phân số 24/36 thành phân số tối giản, ta được phân số nào?',
+    options: ['4/6', '2/3', '6/9', '12/18'],
+    correctAnswer: 1,
+    methodHint: 'Bước 1: Tìm số tự nhiên lớn nhất khác 1 mà cả tử số 24 và mẫu số 36 đều chia hết. Bước 2: Chia cả tử số và mẫu số cho số đó.',
+    steps: [
+      'Quy tắc: Áp dụng tính chất cơ bản của phân số, chia cả tử số và mẫu số cho cùng một số tự nhiên lớn hơn 1 đến khi không rút gọn được nữa.',
+      'Cả 24 và 36 đều chia hết cho 12: 24/36 = (24 : 12)/(36 : 12) = 2/3.',
+      'Vì 2 và 3 không cùng chia hết cho số tự nhiên nào lớn hơn 1 nên 2/3 là phân số tối giản. Đáp số: 2/3.'
+    ],
+    rememberNote: 'Phân số tối giản là phân số có tử số và mẫu số không cùng chia hết cho một số tự nhiên nào lớn hơn 1.'
+  },
+  {
+    id: 122,
+    domain: 'numbers',
+    setId: 'set_num_7',
+    difficulty: 'Nhận biết',
+    text: 'So sánh hai phân số 5/8 và 7/12, kết luận nào dưới đây đúng?',
+    options: [
+      '5/8 lớn hơn 7/12',
+      '7/12 lớn hơn 5/8',
+      'Hai phân số bằng nhau',
+      'Không so sánh được'
+    ],
+    correctAnswer: 0,
+    methodHint: 'Bước 1: Chọn mẫu số chung nhỏ nhất chia hết cho cả 8 và 12 (là 24). Bước 2: Quy đồng cả hai phân số về mẫu số 24 rồi so sánh tử số.',
+    steps: [
+      'Quy tắc: Muốn so sánh hai phân số khác mẫu số, ta quy đồng mẫu số hai phân số đó rồi so sánh các tử số.',
+      'Chọn mẫu số chung nhỏ nhất là 24: 5/8 = (5 × 3)/(8 × 3) = 15/24; 7/12 = (7 × 2)/(12 × 2) = 14/24.',
+      'Vì 15/24 > 14/24 nên 5/8 > 7/12. Đáp số: 5/8 lớn hơn 7/12.'
+    ],
+    rememberNote: 'Nên chọn mẫu số chung nhỏ nhất (như 24 thay vì 8 × 12 = 96) để phép quy đồng gọn và chính xác hơn.'
+  },
+  {
+    id: 123,
+    domain: 'numbers',
+    setId: 'set_num_7',
+    difficulty: 'Nhận biết',
+    inputMode: 'fill',
+    acceptedAnswers: ['4/7'],
+    inputPlaceholder: 'Ví dụ: 4/7',
+    text: 'Điền phân số tối giản thích hợp: Thực hiện phép cộng 5/14 + 3/14.',
+    options: ['4/7', '8/14', '8/28', '2/7'],
+    correctAnswer: 0,
+    methodHint: 'Bước 1: Cộng hai tử số với nhau và giữ nguyên mẫu số 14. Bước 2: Rút gọn phân số kết quả về phân số tối giản.',
+    steps: [
+      'Quy tắc: Muốn cộng hai phân số cùng mẫu số, ta cộng hai tử số với nhau và giữ nguyên mẫu số.',
+      'Ta tính: 5/14 + 3/14 = (5 + 3)/14 = 8/14.',
+      'Rút gọn kết quả: 8/14 = (8 : 2)/(14 : 2) = 4/7. Đáp số: 4/7.'
+    ],
+    rememberNote: 'Sau khi tính ra kết quả phân số, luôn nhớ rút gọn về phân số tối giản.'
+  },
+  {
+    id: 124,
+    domain: 'numbers',
+    setId: 'set_num_7',
+    difficulty: 'Thông hiểu',
+    text: 'Để tính phép cộng 9/12 + 5/15 một cách thuận tiện và chính xác nhất, cách làm nào sau đây đúng?',
+    options: [
+      'Rút gọn 9/12 = 3/4 và 5/15 = 1/3, rồi quy đồng mẫu chung 12: 9/12 + 4/12 = 13/12.',
+      'Cộng thẳng tử số với tử số, mẫu số với mẫu số: (9 + 5)/(12 + 15) = 14/27.',
+      'Rút gọn 9/12 = 3/4 và 5/15 = 1/3, rồi cộng thành 3/4 + 1/3 = 4/7.',
+      'Giữ nguyên mẫu số 15 và cộng tử số: 9/15 + 5/15 = 14/15.'
+    ],
+    correctAnswer: 0,
+    methodHint: 'Bước 1: Kiểm tra xem các phân số 9/12 và 5/15 đã tối giản chưa, nếu chưa hãy rút gọn trước. Bước 2: Quy đồng hai phân số đã rút gọn về mẫu số chung nhỏ nhất rồi cộng.',
+    steps: [
+      'Quy tắc: Trước khi quy đồng để cộng hoặc trừ, ta nên rút gọn các phân số chưa tối giản để phép tính đơn giản hơn.',
+      'Rút gọn: 9/12 = (9 : 3)/(12 : 3) = 3/4; 5/15 = (5 : 5)/(15 : 5) = 1/3.',
+      'Quy đồng với mẫu số chung 12: 3/4 + 1/3 = 9/12 + 4/12 = 13/12. Đáp số: 13/12.'
+    ],
+    rememberNote: 'Tuyệt đối không cộng mẫu số với mẫu số; hãy ưu tiên rút gọn phân số trước khi quy đồng.'
+  },
+  {
+    id: 125,
+    domain: 'numbers',
+    setId: 'set_num_7',
+    difficulty: 'Thông hiểu',
+    text: 'Kết quả tối giản của phép trừ 7/6 − 3/8 là phân số nào?',
+    options: ['4/2', '19/24', '17/24', '11/12'],
+    correctAnswer: 1,
+    methodHint: 'Bước 1: Chọn mẫu số chung nhỏ nhất chia hết cho cả 6 và 8 (là 24). Bước 2: Quy đồng cả hai phân số rồi trừ hai tử số.',
+    steps: [
+      'Quy tắc: Muốn trừ hai phân số khác mẫu số, ta quy đồng mẫu số hai phân số đó, rồi trừ hai tử số và giữ nguyên mẫu số chung.',
+      'Chọn mẫu số chung là 24: 7/6 = (7 × 4)/(6 × 4) = 28/24; 3/8 = (3 × 3)/(8 × 3) = 9/24.',
+      'Thực hiện phép trừ: 28/24 − 9/24 = (28 − 9)/24 = 19/24. Đáp số: 19/24.'
+    ],
+    rememberNote: 'Khi chọn được mẫu số chung nhỏ nhất (như 24 thay vì 6 × 8 = 48), kết quả thường đã gọn hoặc dễ rút gọn hơn.'
+  },
+  {
+    id: 126,
+    domain: 'numbers',
+    setId: 'set_num_7',
+    difficulty: 'Thông hiểu',
+    inputMode: 'fill',
+    acceptedAnswers: ['3/10'],
+    inputPlaceholder: 'Ví dụ: 3/10',
+    text: 'Điền phân số tối giản thích hợp: Tính 15/16 × 8/25.',
+    options: ['3/10', '6/25', '3/20', '12/40'],
+    correctAnswer: 0,
+    methodHint: 'Bước 1: Viết tích (15 × 8)/(16 × 25). Bước 2: Rút gọn cặp 15 và 25 (cùng chia cho 5) và cặp 8 và 16 (cùng chia cho 8) trước khi nhân.',
+    steps: [
+      'Quy tắc: Muốn nhân hai phân số, ta lấy tử số nhân với tử số, mẫu số nhân với mẫu số; nên rút gọn các thừa số chung trên tử và dưới mẫu trước khi nhân.',
+      'Viết thành tích chung: 15/16 × 8/25 = (15 × 8)/(16 × 25).',
+      'Chia cả 15 và 25 cho 5 (được 3 và 5); chia cả 8 và 16 cho 8 (được 1 và 2): (3 × 1)/(2 × 5) = 3/10. Đáp số: 3/10.'
+    ],
+    rememberNote: 'Rút gọn trước khi nhân giúp em không phải thực hiện phép nhân, chia với các số lớn như 120/400.'
+  },
+  {
+    id: 127,
+    domain: 'numbers',
+    setId: 'set_num_7',
+    difficulty: 'Thông hiểu',
+    text: 'Thương tối giản của phép chia 9/14 : 6/7 là phân số nào?',
+    options: ['27/49', '3/4', '4/3', '54/98'],
+    correctAnswer: 1,
+    methodHint: 'Bước 1: Giữ nguyên phân số 9/14, đổi phép chia thành phép nhân với phân số đảo ngược của 6/7. Bước 2: Rút gọn trước khi nhân.',
+    steps: [
+      'Quy tắc: Muốn chia một phân số cho một phân số khác 0, ta lấy phân số thứ nhất nhân với phân số thứ hai đảo ngược.',
+      '9/14 : 6/7 = 9/14 × 7/6 = (9 × 7)/(14 × 6).',
+      'Rút gọn 9 và 6 (cùng chia cho 3 được 3 và 2); 7 và 14 (cùng chia cho 7 được 1 và 2): (3 × 1)/(2 × 2) = 3/4. Đáp số: 3/4.'
+    ],
+    rememberNote: 'Luôn nhớ chỉ đảo ngược phân số thứ hai (số chia), giữ nguyên phân số thứ nhất (số bị chia).'
+  },
+  {
+    id: 128,
+    domain: 'numbers',
+    setId: 'set_num_7',
+    difficulty: 'Vận dụng',
+    text: 'Tính giá trị của biểu thức: 5/6 + 2/3 : 4/9 − 1/2.',
+    options: ['11/6', '13/6', '5/6', '7/6'],
+    correctAnswer: 0,
+    methodHint: 'Bước 1: Thực hiện phép chia 2/3 : 4/9 trước theo đúng thứ tự thực hiện phép tính. Bước 2: Quy đồng về mẫu số chung 6 rồi cộng, trừ từ trái sang phải.',
+    steps: [
+      'Quy tắc: Trong biểu thức không có ngoặc gồm các phép cộng, trừ, chia, ta thực hiện phép chia trước, rồi mới cộng, trừ từ trái sang phải.',
+      'Tính phép chia trước: 2/3 : 4/9 = 2/3 × 9/4 = (2 × 9)/(3 × 4) = 18/12 = 3/2.',
+      'Thay vào biểu thức: 5/6 + 3/2 − 1/2 = 5/6 + 9/6 − 3/6 = (5 + 9 − 3)/6 = 11/6.',
+      'Đáp số: 11/6.'
+    ],
+    rememberNote: 'Thực hiện đúng thứ tự nhân chia trước, cộng trừ sau giúp tránh sai sót khi tính giá trị biểu thức phân số.'
+  },
+  {
+    id: 129,
+    domain: 'numbers',
+    setId: 'set_num_7',
+    difficulty: 'Vận dụng',
+    inputMode: 'fill',
+    acceptedAnswers: ['1', '1/1'],
+    inputPlaceholder: 'Ví dụ: 1',
+    text: 'Điền kết quả thích hợp: Tính giá trị biểu thức 4/9 × 5/7 + 4/9 × 2/7 + 5/9.',
+    options: ['1', '4/9', '9/7', '13/9'],
+    correctAnswer: 0,
+    methodHint: 'Bước 1: Áp dụng tính chất nhân một số với một tổng ở hai tích đầu tiên: 4/9 × (5/7 + 2/7). Bước 2: Tính giá trị trong ngoặc rồi cộng với 5/9.',
+    steps: [
+      'Quy tắc: Sử dụng tính chất nhân một số với một tổng (a × b + a × c = a × (b + c)) để tính thuận tiện.',
+      'Nhóm hai tích đầu tiên có chung thừa số 4/9: 4/9 × (5/7 + 2/7) + 5/9.',
+      'Tính trong ngoặc: 5/7 + 2/7 = 7/7 = 1. Biểu thức trở thành: 4/9 × 1 + 5/9 = 4/9 + 5/9.',
+      'Cộng hai phân số cùng mẫu: 4/9 + 5/9 = 9/9 = 1. Đáp số: 1.'
+    ],
+    rememberNote: 'Khi thấy các tích có chung một phân số thừa số, hãy đặt thừa số chung ra ngoài để tính nhanh.'
+  },
+  {
+    id: 130,
+    domain: 'numbers',
+    setId: 'set_num_7',
+    difficulty: 'Vận dụng',
+    text: 'Một mảnh vườn hình chữ nhật có chiều dài 36 m, chiều rộng bằng 2/3 chiều dài. Người ta dùng 3/4 diện tích mảnh vườn để trồng hoa, phần diện tích còn lại dùng làm lối đi. Tính diện tích phần làm lối đi.',
+    options: ['216 m²', '648 m²', '288 m²', '144 m²'],
+    correctAnswer: 0,
+    methodHint: 'Bước 1: Tìm chiều rộng rồi tính diện tích cả mảnh vườn. Bước 2: Tìm phân số chỉ phần diện tích còn lại làm lối đi (1 − 3/4). Bước 3: Tính diện tích lối đi.',
+    steps: [
+      'Chiều rộng mảnh vườn hình chữ nhật là: 36 × 2/3 = 24 (m).',
+      'Diện tích cả mảnh vườn là: 36 × 24 = 864 (m²).',
+      'Phân số chỉ phần diện tích làm lối đi là: 1 − 3/4 = 1/4 (diện tích mảnh vườn).',
+      'Diện tích phần làm lối đi là: 864 × 1/4 = 216 (m²). Đáp số: 216 m².'
+    ],
+    rememberNote: 'Trong toán có lời văn về phân số, coi toàn bộ diện tích ban đầu là 1 đơn vị để tìm phân số chỉ phần còn lại.'
   }
 ];
