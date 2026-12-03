@@ -187,7 +187,7 @@ const App: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className={activeTab === 'home' ? 'min-h-screen lg:h-dvh lg:overflow-hidden lg:overscroll-none flex flex-col bg-white' : 'min-h-screen flex flex-col bg-white'}>
           {isInAppBrowser && (
         <div className="bg-amber-500 text-white px-4 py-2.5 text-xs sm:text-sm font-bold flex items-center justify-between shadow-md z-50">
           <span>
@@ -197,8 +197,8 @@ const App: React.FC = () => {
         </div>
       )}
       {/* ================= THANH ĐIỀU HƯỚNG TRÊN CÙNG: XANH LÁ CÂY & TRẮNG ================= */}
-      <header className="bg-emerald-700 text-white shadow-md sticky top-0 z-40 border-b-2 border-emerald-800">
-        <div className="max-w-[1600px] mx-auto px-3 sm:px-4 lg:px-6">
+      <header className="bg-emerald-700 text-white shadow-md sticky top-0 z-40 border-b-2 border-emerald-800 shrink-0">
+        <div className={activeTab === 'home' ? 'w-full px-4 sm:px-8 lg:px-12 xl:px-16' : 'max-w-[1600px] mx-auto px-3 sm:px-4 lg:px-6'}>
           <div className="flex items-center justify-between h-16 gap-3">
             
             {/* Logo MathFlow & Tên ứng dụng ấn tượng (Click về Trang Chủ) */}
@@ -364,8 +364,20 @@ const App: React.FC = () => {
       </header>
 
       {/* ================= NỘI DUNG CHÍNH (MAIN CONTENT) ================= */}
-      <main className="flex-1 max-w-[1600px] w-full mx-auto p-2 sm:p-4 md:p-6 pb-12">
-        <div className="bg-white rounded-3xl shadow-md border-2 border-emerald-500 overflow-hidden min-h-[82vh] flex flex-col">
+      <main
+        className={
+          activeTab === 'home'
+            ? 'flex-1 w-full flex flex-col lg:min-h-0 lg:overflow-hidden'
+            : 'flex-1 max-w-[1600px] w-full mx-auto p-2 sm:p-4 md:p-6 pb-12'
+        }
+      >
+        <div
+          className={
+            activeTab === 'home'
+              ? 'bg-white w-full flex-1 flex flex-col lg:min-h-0 lg:overflow-hidden'
+              : 'bg-white rounded-3xl shadow-md border-2 border-emerald-500 overflow-hidden min-h-[82vh] flex flex-col'
+          }
+        >
           {activeTab === 'home' && (
             <HomeLandingPanel 
               onNavigateTab={(tab) => setActiveTab(tab)}
@@ -395,7 +407,9 @@ const App: React.FC = () => {
       {/* Nút bấm Kính Lúp Tìm kiếm nội dung trong app nổi ở góc phải màn hình */}
       <button
         onClick={() => setIsSearchOpen(true)}
-        className="fixed bottom-6 right-6 z-30 bg-gradient-to-tr from-emerald-600 via-teal-600 to-amber-500 text-white p-3.5 sm:p-4 rounded-full shadow-2xl hover:shadow-emerald-500/40 border-2 border-white flex items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer group"
+        className={`fixed z-30 bg-gradient-to-tr from-emerald-600 via-teal-600 to-amber-500 text-white p-3.5 sm:p-4 rounded-full shadow-2xl hover:shadow-emerald-500/40 border-2 border-white flex items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer group ${
+          activeTab === 'home' ? 'bottom-6 right-5 lg:bottom-24 lg:right-5' : 'bottom-6 right-6'
+        }`}
         title="Kính lúp Tìm kiếm nội dung trong app (Ctrl+K) - Bấm để tìm bài học, công cụ, trò chơi!"
       >
         <SearchIcon size={24} className="stroke-[2.5] text-white group-hover:rotate-12 transition-transform" />
@@ -414,7 +428,7 @@ const App: React.FC = () => {
       />
 
       {/* Chân trang nền trắng với dòng chữ động nổi bật "Học chủ động - Vững tư duy" */}
-      <footer className="w-full bg-white border-t border-emerald-100/80 py-5 sm:py-6 px-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs select-none max-w-[1600px] mx-auto">
+      <footer className={`w-full bg-white border-t border-emerald-100/80 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs select-none shrink-0 ${activeTab === 'home' ? 'py-3 sm:py-3.5 px-4 sm:px-8 lg:px-12 xl:px-16' : 'py-5 sm:py-6 px-4 max-w-[1600px] mx-auto'}`}>
         <style>{`
           @keyframes mottoShimmer {
             0% { background-position: -200% center; }

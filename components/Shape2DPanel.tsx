@@ -47,176 +47,266 @@ const Fraction: React.FC<{ num: React.ReactNode; den: React.ReactNode; className
   </div>
 );
 
-// Cấu hình tọa độ cân đối tuyệt đối trong SVG viewBox="0 0 760 460"
+interface Shape2DParams {
+  base: number;
+  height: number;
+  baseSmall: number;
+  radius: number;
+}
+
+// Cấu hình tọa độ cân đối theo tỉ lệ kích thước thực tế trong SVG viewBox="0 0 760 460"
 // Tâm viewBox: (380, 230)
-const getShapeConfig = (shape: ShapeType, mode: number) => {
+const getShapeConfig = (shape: ShapeType, mode: number, p: Shape2DParams) => {
   if (shape === 'triangle') {
+    const baseVal = Math.max(1, p.base);
+    const heightVal = Math.max(1, p.height);
+    const nominalScale = 15.5;
+    const scale = Math.min(nominalScale, 280 / baseVal, 195 / heightVal);
+    let bw = Math.round(baseVal * scale);
+    let hp = Math.round(heightVal * scale);
+
+    if (bw < 56) {
+      bw = 56;
+      if (baseVal < heightVal) {
+        hp = Math.min(195, Math.max(48, Math.round(56 * (heightVal / baseVal))));
+      }
+    }
+    if (hp < 48) {
+      hp = 48;
+      if (heightVal < baseVal) {
+        bw = Math.min(280, Math.max(56, Math.round(48 * (baseVal / heightVal))));
+      }
+    }
+
+    const oy = Math.max(305, Math.min(348, Math.round(235 + hp / 2)));
+
     if (mode === 1) {
       // 1. Tam giác nhọn
+      const ox = Math.round(380 - bw / 2);
+      const ax = Math.max(18, Math.min(bw - 18, Math.round(bw * 0.65)));
       return {
-        originX: 280,
-        originY: 325,
-        baseWidth: 200,
-        heightPx: 160,
-        apexX: 130,
-        apexY: -160,
-        points: "0,0 200,0 130,-160",
-        leftPiecePoints: "0,0 130,-160 0,-160",
-        rightPiecePoints: "200,0 200,-160 130,-160",
-        leftInitOffset: { x: -165, y: 0 },
-        rightInitOffset: { x: 115, y: 0 },
+        originX: ox,
+        originY: oy,
+        baseWidth: bw,
+        heightPx: hp,
+        apexX: ax,
+        apexY: -hp,
+        overhang: 0,
+        points: `0,0 ${bw},0 ${ax},${-hp}`,
+        leftPiecePoints: `0,0 ${ax},${-hp} 0,${-hp}`,
+        rightPiecePoints: `${bw},0 ${bw},${-hp} ${ax},${-hp}`,
+        leftInitOffset: { x: Math.max(-(ox - 28), -(ax + 26)), y: 0 },
+        rightInitOffset: { x: Math.min(732 - ox - bw, bw - ax + 26), y: 0 },
         needsTwoPieces: true,
         targetDX: 0,
         targetDY: 0,
-        separatedPos1: { x: 280, y: 325 },
-        separatedPos2: { x: 280, y: 325 },
-        snappedPos1: { x: 280, y: 325 },
-        snappedPos2: { x: 280, y: 325 },
-        altitudeX: 130,
-        altitudeBottomX: 130,
+        separatedPos1: { x: ox, y: oy },
+        separatedPos2: { x: ox, y: oy },
+        snappedPos1: { x: ox, y: oy },
+        snappedPos2: { x: ox, y: oy },
+        altitudeX: ax,
+        altitudeBottomX: ax,
         isAltitudeOutside: false
       };
     }
     if (mode === 2) {
       // 2. Tam giác tù (chiều cao rơi ra ngoài cạnh đáy)
+      const overhang = Math.max(26, Math.round(bw * 0.3));
+      const ox = Math.round(380 - (bw - overhang) / 2);
+      const ax = -overhang;
       return {
-        originX: 310,
-        originY: 325,
-        baseWidth: 190,
-        heightPx: 160,
-        apexX: -60,
-        apexY: -160,
-        points: "0,0 190,0 -60,-160",
+        originX: ox,
+        originY: oy,
+        baseWidth: bw,
+        heightPx: hp,
+        apexX: ax,
+        apexY: -hp,
+        overhang,
+        points: `0,0 ${bw},0 ${ax},${-hp}`,
         leftPiecePoints: "",
-        rightPiecePoints: "190,0 130,-160 -60,-160",
+        rightPiecePoints: `${bw},0 ${bw + ax},${-hp} ${ax},${-hp}`,
         leftInitOffset: { x: 0, y: 0 },
-        rightInitOffset: { x: 105, y: -20 },
+        rightInitOffset: { x: Math.min(732 - ox - bw, Math.round(bw * 0.52 + 24)), y: -16 },
         needsTwoPieces: false,
         targetDX: 0,
         targetDY: 0,
-        separatedPos1: { x: 310, y: 325 },
-        separatedPos2: { x: 310, y: 325 },
-        snappedPos1: { x: 310, y: 325 },
-        snappedPos2: { x: 310, y: 325 },
-        altitudeX: -60,
-        altitudeBottomX: -60,
+        separatedPos1: { x: ox, y: oy },
+        separatedPos2: { x: ox, y: oy },
+        snappedPos1: { x: ox, y: oy },
+        snappedPos2: { x: ox, y: oy },
+        altitudeX: ax,
+        altitudeBottomX: ax,
         isAltitudeOutside: true
       };
     }
     if (mode === 3) {
       // 3. Tam giác vuông
+      const ox = Math.round(380 - bw / 2);
       return {
-        originX: 280,
-        originY: 325,
-        baseWidth: 200,
-        heightPx: 160,
+        originX: ox,
+        originY: oy,
+        baseWidth: bw,
+        heightPx: hp,
         apexX: 0,
-        apexY: -160,
-        points: "0,0 200,0 0,-160",
+        apexY: -hp,
+        overhang: 0,
+        points: `0,0 ${bw},0 0,${-hp}`,
         leftPiecePoints: "",
-        rightPiecePoints: "200,0 200,-160 0,-160",
+        rightPiecePoints: `${bw},0 ${bw},${-hp} 0,${-hp}`,
         leftInitOffset: { x: 0, y: 0 },
-        rightInitOffset: { x: 120, y: -15 },
+        rightInitOffset: { x: Math.min(732 - ox - bw, Math.round(bw * 0.6 + 24)), y: -14 },
         needsTwoPieces: false,
         targetDX: 0,
         targetDY: 0,
-        separatedPos1: { x: 280, y: 325 },
-        separatedPos2: { x: 280, y: 325 },
-        snappedPos1: { x: 280, y: 325 },
-        snappedPos2: { x: 280, y: 325 },
+        separatedPos1: { x: ox, y: oy },
+        separatedPos2: { x: ox, y: oy },
+        snappedPos1: { x: ox, y: oy },
+        snappedPos2: { x: ox, y: oy },
         altitudeX: 0,
         altitudeBottomX: 0,
         isAltitudeOutside: false
       };
     }
-    // 4. Tam giác đều (cạnh 200px, chiều cao ~ 173px)
+    // 4. Tam giác đều (hoặc cân đỉnh chính giữa theo chiều cao h & đáy a)
+    const ox = Math.round(380 - bw / 2);
+    const ax = Math.round(bw / 2);
     return {
-      originX: 280,
-      originY: 330,
-      baseWidth: 200,
-      heightPx: 173,
-      apexX: 100,
-      apexY: -173,
-      points: "0,0 200,0 100,-173",
-      leftPiecePoints: "0,0 100,-173 0,-173",
-      rightPiecePoints: "200,0 200,-173 100,-173",
-      leftInitOffset: { x: -150, y: 0 },
-      rightInitOffset: { x: 130, y: 0 },
+      originX: ox,
+      originY: oy,
+      baseWidth: bw,
+      heightPx: hp,
+      apexX: ax,
+      apexY: -hp,
+      overhang: 0,
+      points: `0,0 ${bw},0 ${ax},${-hp}`,
+      leftPiecePoints: `0,0 ${ax},${-hp} 0,${-hp}`,
+      rightPiecePoints: `${bw},0 ${bw},${-hp} ${ax},${-hp}`,
+      leftInitOffset: { x: Math.max(-(ox - 28), -(ax + 26)), y: 0 },
+      rightInitOffset: { x: Math.min(732 - ox - bw, bw - ax + 26), y: 0 },
       needsTwoPieces: true,
       targetDX: 0,
       targetDY: 0,
-      separatedPos1: { x: 280, y: 330 },
-      separatedPos2: { x: 280, y: 330 },
-      snappedPos1: { x: 280, y: 330 },
-      snappedPos2: { x: 280, y: 330 },
-      altitudeX: 100,
-      altitudeBottomX: 100,
+      separatedPos1: { x: ox, y: oy },
+      separatedPos2: { x: ox, y: oy },
+      snappedPos1: { x: ox, y: oy },
+      snappedPos2: { x: ox, y: oy },
+      altitudeX: ax,
+      altitudeBottomX: ax,
       isAltitudeOutside: false
     };
   }
 
   if (shape === 'trapezoid') {
+    const baseVal = Math.max(2, p.base);
+    const heightVal = Math.max(1, p.height);
+    const rawSmall = Math.max(1, p.baseSmall);
+    const effectiveSmall = rawSmall < baseVal ? rawSmall : Math.max(1, baseVal * 0.65);
+
+    const nominalScale = 15.5;
+    const scale = Math.min(nominalScale, 276 / baseVal, 190 / heightVal);
+    let bw = Math.round(baseVal * scale);
+    let hp = Math.round(heightVal * scale);
+
+    if (bw < 90) {
+      bw = 90;
+      if (baseVal < heightVal) {
+        hp = Math.min(190, Math.max(48, Math.round(90 * (heightVal / baseVal))));
+      }
+    }
+    if (hp < 48) {
+      hp = 48;
+      if (heightVal < baseVal) {
+        bw = Math.min(276, Math.max(90, Math.round(48 * (baseVal / heightVal))));
+      }
+    }
+
+    const sbw = Math.max(36, Math.min(bw - 24, Math.round(bw * (effectiveSmall / baseVal))));
+    const diffW = bw - sbw;
+    const gap = 24;
+    const totalSpan = 2 * bw + 2 * gap;
+    const leftTargetX = Math.round((760 - totalSpan) / 2);
+    const ox = leftTargetX + sbw + gap;
+    const oy = Math.max(300, Math.min(342, Math.round(232 + hp / 2)));
+    const rightTargetX = ox + bw + gap;
+
     if (mode === 1) {
       // 1. Hình thang thường: tách bằng 2 đường cao thành 1 Hình chữ nhật + 2 Tam giác vuông
-      // Gốc tọa độ (245, 325): A=(0,0), B=(250,0), C=(200,-160), D=(50,-160)
+      const leftWing = Math.round(diffW / 2);
+      const rightWing = diffW - leftWing;
+      const leftAltX = leftWing;
+      const rightAltX = leftWing + sbw;
       return {
-        originX: 245,
-        originY: 325,
-        baseWidth: 250,
-        smallBaseWidth: 150,
-        heightPx: 160,
-        points: "0,0 250,0 200,-160 50,-160",
-        leftAltX: 50,
-        rightAltX: 200,
-        rectPoints: "50,0 200,0 200,-160 50,-160",
-        triLeftPoints: "0,0 50,0 50,-160",
-        triRightPoints: "200,0 250,0 200,-160",
-        targetRectOffset: { x: -230, y: 0 },     // [295..445] -> [65..215]
-        targetTriLeftOffset: { x: 280, y: 0 },   // [245..295] -> [525..575]
-        targetTriRightOffset: { x: 130, y: 0 },  // [445..495] -> [575..625]
+        originX: ox,
+        originY: oy,
+        baseWidth: bw,
+        smallBaseWidth: sbw,
+        diffWidth: diffW,
+        leftWing,
+        rightWing,
+        leftTargetX,
+        rightTargetX,
+        heightPx: hp,
+        points: `0,0 ${bw},0 ${rightAltX},${-hp} ${leftAltX},${-hp}`,
+        leftAltX,
+        rightAltX,
+        rectPoints: `${leftAltX},0 ${rightAltX},0 ${rightAltX},${-hp} ${leftAltX},${-hp}`,
+        triLeftPoints: `0,0 ${leftAltX},0 ${leftAltX},${-hp}`,
+        triRightPoints: `${rightAltX},0 ${bw},0 ${rightAltX},${-hp}`,
+        targetRectOffset: { x: leftTargetX - (ox + leftAltX), y: 0 },
+        targetTriLeftOffset: { x: rightTargetX - ox, y: 0 },
+        targetTriRightOffset: { x: rightTargetX + leftWing - (ox + rightAltX), y: 0 },
         targetDX: 0,
         targetDY: 0,
-        separatedPos1: { x: 245, y: 325 },
-        separatedPos2: { x: 245, y: 325 },
-        snappedPos1: { x: 245, y: 325 },
-        snappedPos2: { x: 245, y: 325 },
-        altitudeX: 50,
-        altitudeBottomX: 50,
+        separatedPos1: { x: ox, y: oy },
+        separatedPos2: { x: ox, y: oy },
+        snappedPos1: { x: ox, y: oy },
+        snappedPos2: { x: ox, y: oy },
+        altitudeX: leftAltX,
+        altitudeBottomX: leftAltX,
         isAltitudeOutside: false
       };
     }
     // 2. Hình thang vuông: góc vuông tại A và D; kẻ 1 đường cao từ C xuống đáy tách thành 1 Hình chữ nhật + 1 Tam giác vuông
-    // Gốc tọa độ (245, 325): A=(0,0), B=(250,0), C=(150,-160), D=(0,-160)
+    const leftAltX = 0;
+    const rightAltX = sbw;
     return {
-      originX: 245,
-      originY: 325,
-      baseWidth: 250,
-      smallBaseWidth: 150,
-      heightPx: 160,
-      points: "0,0 250,0 150,-160 0,-160",
-      leftAltX: 0,
-      rightAltX: 150,
-      rectPoints: "0,0 150,0 150,-160 0,-160",
+      originX: ox,
+      originY: oy,
+      baseWidth: bw,
+      smallBaseWidth: sbw,
+      diffWidth: diffW,
+      leftWing: 0,
+      rightWing: diffW,
+      leftTargetX,
+      rightTargetX,
+      heightPx: hp,
+      points: `0,0 ${bw},0 ${rightAltX},${-hp} 0,${-hp}`,
+      leftAltX,
+      rightAltX,
+      rectPoints: `0,0 ${rightAltX},0 ${rightAltX},${-hp} 0,${-hp}`,
       triLeftPoints: "",
-      triRightPoints: "150,0 250,0 150,-160",
-      targetRectOffset: { x: -180, y: 0 },     // [245..395] -> [65..215]
+      triRightPoints: `${rightAltX},0 ${bw},0 ${rightAltX},${-hp}`,
+      targetRectOffset: { x: leftTargetX - ox, y: 0 },
       targetTriLeftOffset: { x: 0, y: 0 },
-      targetTriRightOffset: { x: 130, y: 0 },  // [395..495] -> [525..625]
+      targetTriRightOffset: { x: rightTargetX - (ox + rightAltX), y: 0 },
       targetDX: 0,
       targetDY: 0,
-      separatedPos1: { x: 245, y: 325 },
-      separatedPos2: { x: 245, y: 325 },
-      snappedPos1: { x: 245, y: 325 },
-      snappedPos2: { x: 245, y: 325 },
-      altitudeX: 150,
-      altitudeBottomX: 150,
+      separatedPos1: { x: ox, y: oy },
+      separatedPos2: { x: ox, y: oy },
+      snappedPos1: { x: ox, y: oy },
+      snappedPos2: { x: ox, y: oy },
+      altitudeX: rightAltX,
+      altitudeBottomX: rightAltX,
       isAltitudeOutside: false
     };
   }
 
-  // Hình tròn mặc định
+  // Hình tròn: bán kính hiển thị tỉ lệ theo r (và đường kính d = 2r)
+  const rVal = Math.max(1, p.radius);
   return {
     points: "",
+    circleRadiusPx1: Math.max(38, Math.min(152, Math.round(rVal * 15))),
+    circleRadiusPx2: Math.max(36, Math.min(130, Math.round(rVal * 12))),
     targetDX: 0,
     targetDY: 0,
     separatedPos1: { x: 380, y: 230 },
@@ -314,22 +404,23 @@ const Shape2DPanel: React.FC = () => {
 
   // Khôi phục lại số liệu gốc ban đầu
   const resetToInitialData = () => {
-    setParams(prev => ({
-      ...prev,
-      base: 12,
-      height: 8,
-      baseSmall: 8,
-      radius: 5
-    }));
+    const initialNext = {
+      ...params,
+      base: INITIAL_2D_PARAMS.triangle.base,
+      height: INITIAL_2D_PARAMS.triangle.height,
+      baseSmall: INITIAL_2D_PARAMS.trapezoid.baseSmall,
+      radius: INITIAL_2D_PARAMS.circle.radius
+    };
+    setParams(initialNext);
     setUserAreaInput('');
     setUserCircumInput('');
     setPracticeResult(null);
-    resetPuzzle();
+    resetPuzzle(initialNext);
   };
 
   // Cập nhật vị trí khi đổi hình hoặc chế độ
   useEffect(() => {
-    const cfg = getShapeConfig(selectedShape, demoMode);
+    const cfg = getShapeConfig(selectedShape, demoMode, params);
 
     // Reset trạng thái khám phá Hình tam giác
     setIsAltitudeDrawn(false);
@@ -367,6 +458,20 @@ const Shape2DPanel: React.FC = () => {
       setCircleMergeProgress(0);
     }
   }, [selectedShape, demoMode]);
+
+  // Tự động đồng bộ vị trí các mảnh ghép theo số đo mới khi người dùng nhập tay
+  useEffect(() => {
+    const cfg = getShapeConfig(selectedShape, demoMode, params);
+    if (selectedShape === 'triangle') {
+      if (!leftPieceSnapped) setLeftPieceOffset(cfg.leftInitOffset || { x: -165, y: 0 });
+      if (!rightPieceSnapped) setRightPieceOffset(cfg.rightInitOffset || { x: 115, y: 0 });
+      if (obtuseShifted) setObtuseShiftOffset({ x: cfg.baseWidth ?? 190, y: 0 });
+    } else if (selectedShape === 'trapezoid') {
+      if (trapRectSnapped && cfg.targetRectOffset) setTrapRectOffset(cfg.targetRectOffset);
+      if (trapTriLeftSnapped && cfg.targetTriLeftOffset) setTrapTriLeftOffset(cfg.targetTriLeftOffset);
+      if (trapTriRightSnapped && cfg.targetTriRightOffset) setTrapTriRightOffset(cfg.targetTriRightOffset);
+    }
+  }, [params.base, params.baseSmall, params.height, selectedShape, demoMode, leftPieceSnapped, rightPieceSnapped, obtuseShifted, trapRectSnapped, trapTriLeftSnapped, trapTriRightSnapped]);
 
   // Animation mượt 0% <-> 100% khi bấm nút "Cắt và ghép thành hình mới"
   useEffect(() => {
@@ -453,7 +558,7 @@ const Shape2DPanel: React.FC = () => {
     e.stopPropagation();
     const pt = getSVGPoint(e);
     if (!pt) return;
-    const cfg = getShapeConfig('triangle', demoMode);
+    const cfg = getShapeConfig('triangle', demoMode, params);
     const apexSvgX = (cfg.originX ?? 280) + (cfg.apexX ?? 130);
     const apexSvgY = (cfg.originY ?? 325) + (cfg.apexY ?? -160);
     drawStartRef.current = { x: pt.x, y: pt.y };
@@ -500,7 +605,7 @@ const Shape2DPanel: React.FC = () => {
     const pt = getSVGPoint(e);
     if (!pt) return;
 
-    const cfg = getShapeConfig('trapezoid', demoMode);
+    const cfg = getShapeConfig('trapezoid', demoMode, params);
     const ox = cfg.originX ?? 245;
     const oy = cfg.originY ?? 325;
     const hp = cfg.heightPx ?? 160;
@@ -543,7 +648,7 @@ const Shape2DPanel: React.FC = () => {
     if (selectedShape === 'triangle' && !isAltitudeDrawn && isClickDrawMode) {
       const pt = getSVGPoint(e);
       if (!pt) return;
-      const cfg = getShapeConfig('triangle', demoMode);
+      const cfg = getShapeConfig('triangle', demoMode, params);
       const footSvgX = (cfg.originX ?? 280) + cfg.altitudeX;
       const footSvgY = cfg.originY ?? 325;
       if (Math.abs(pt.x - footSvgX) <= 36 && Math.abs(pt.y - footSvgY) <= 45) {
@@ -562,7 +667,7 @@ const Shape2DPanel: React.FC = () => {
     if (selectedShape === 'trapezoid' && trapClickApex && !isTrapAltComplete) {
       const pt = getSVGPoint(e);
       if (!pt) return;
-      const cfg = getShapeConfig('trapezoid', demoMode);
+      const cfg = getShapeConfig('trapezoid', demoMode, params);
       const ox = cfg.originX ?? 245;
       const oy = cfg.originY ?? 325;
       const footLocalX = trapClickApex === 'left' ? (cfg.leftAltX ?? 50) : (cfg.rightAltX ?? 200);
@@ -599,8 +704,8 @@ const Shape2DPanel: React.FC = () => {
       const pt = getSVGPoint(e);
       if (!pt) return;
       const newOffset = {
-        x: Math.max(-240, Math.min(pt.x - triDragOffset.current.x, 260)),
-        y: Math.max(-120, Math.min(pt.y - triDragOffset.current.y, 100))
+        x: Math.max(-350, Math.min(pt.x - triDragOffset.current.x, 350)),
+        y: Math.max(-140, Math.min(pt.y - triDragOffset.current.y, 110))
       };
       if (activeTriPiece === 'left') setLeftPieceOffset(newOffset);
       else if (activeTriPiece === 'right') setRightPieceOffset(newOffset);
@@ -625,8 +730,8 @@ const Shape2DPanel: React.FC = () => {
       const pt = getSVGPoint(e);
       if (!pt) return;
       const newOffset = {
-        x: Math.max(-290, Math.min(pt.x - trapDragOffset.current.x, 340)),
-        y: Math.max(-140, Math.min(pt.y - trapDragOffset.current.y, 100))
+        x: Math.max(-360, Math.min(pt.x - trapDragOffset.current.x, 360)),
+        y: Math.max(-140, Math.min(pt.y - trapDragOffset.current.y, 110))
       };
       if (activeTrapPiece === 'rect') setTrapRectOffset(newOffset);
       else if (activeTrapPiece === 'triLeft') setTrapTriLeftOffset(newOffset);
@@ -637,7 +742,7 @@ const Shape2DPanel: React.FC = () => {
   const handleMouseUp = () => {
     // 1. Hoàn tất thao tác kẻ đường cao hình tam giác
     if (selectedShape === 'triangle' && isDrawingAltitude && !isAltitudeDrawn) {
-      const cfg = getShapeConfig('triangle', demoMode);
+      const cfg = getShapeConfig('triangle', demoMode, params);
       const footSvgX = (cfg.originX ?? 280) + cfg.altitudeX;
       const footSvgY = cfg.originY ?? 325;
 
@@ -670,7 +775,7 @@ const Shape2DPanel: React.FC = () => {
 
     // 2. Bắt dính nam châm mảnh ghép hình tam giác -> hình chữ nhật
     if (selectedShape === 'triangle' && activeTriPiece) {
-      const cfg = getShapeConfig('triangle', demoMode);
+      const cfg = getShapeConfig('triangle', demoMode, params);
       if (activeTriPiece === 'left') {
         if (Math.hypot(leftPieceOffset.x, leftPieceOffset.y) < 55) {
           setLeftPieceOffset({ x: 0, y: 0 });
@@ -694,7 +799,7 @@ const Shape2DPanel: React.FC = () => {
 
     // 3. Hoàn tất thao tác kẻ đường cao hình thang
     if (selectedShape === 'trapezoid' && activeTrapApex) {
-      const cfg = getShapeConfig('trapezoid', demoMode);
+      const cfg = getShapeConfig('trapezoid', demoMode, params);
       const ox = cfg.originX ?? 245;
       const oy = cfg.originY ?? 325;
       const footLocalX = activeTrapApex === 'left' ? (cfg.leftAltX ?? 50) : (cfg.rightAltX ?? 200);
@@ -731,7 +836,7 @@ const Shape2DPanel: React.FC = () => {
 
     // 4. Bắt dính nam châm mảnh ghép hình thang (HCN & Tam giác vuông)
     if (selectedShape === 'trapezoid' && activeTrapPiece) {
-      const cfg = getShapeConfig('trapezoid', demoMode);
+      const cfg = getShapeConfig('trapezoid', demoMode, params);
       if (activeTrapPiece === 'rect' && cfg.targetRectOffset) {
         if (Math.hypot(trapRectOffset.x - cfg.targetRectOffset.x, trapRectOffset.y - cfg.targetRectOffset.y) < 60) {
           setTrapRectOffset(cfg.targetRectOffset);
@@ -753,8 +858,8 @@ const Shape2DPanel: React.FC = () => {
   };
 
   // Đặt lại trạng thái ban đầu (hình tam giác / hình thang quay về chưa kẻ đường cao)
-  const resetPuzzle = () => {
-    const cfg = getShapeConfig(selectedShape, demoMode);
+  const resetPuzzle = (overrideParams?: Shape2DParams) => {
+    const cfg = getShapeConfig(selectedShape, demoMode, overrideParams ?? params);
 
     setIsAltitudeDrawn(false);
     setIsDrawingAltitude(false);
@@ -786,7 +891,7 @@ const Shape2DPanel: React.FC = () => {
 
   // Nút bấm chuyển đổi nhanh cho Hình thang / Hình tam giác
   const toggleSnap = () => {
-    const cfg = getShapeConfig(selectedShape, demoMode);
+    const cfg = getShapeConfig(selectedShape, demoMode, params);
     if (selectedShape === 'triangle') {
       if (!isAltitudeDrawn) {
         setIsAltitudeDrawn(true);
@@ -843,20 +948,36 @@ const Shape2DPanel: React.FC = () => {
   };
 
   const generateRandom = () => {
-    const newBase = Math.floor(Math.random() * 14) + 10; // 10..23
-    const newBaseSmall = Math.floor(Math.random() * (newBase - 5)) + 4; // luôn nhỏ hơn đáy lớn
-    const newHeight = Math.floor(Math.random() * 15) + 5;
-    setParams({
+    let newBase = Math.floor(Math.random() * 14) + 10; // 10..23
+    if (Math.abs(newBase - params.base) < 2) {
+      newBase = params.base >= 18 ? Math.floor(Math.random() * 6) + 10 : Math.floor(Math.random() * 6) + 18;
+    }
+    const maxSmall = Math.max(4, newBase - 3);
+    let newBaseSmall = Math.floor(Math.random() * (maxSmall - 3)) + 4; // 4..newBase-3
+    if (newBaseSmall >= newBase) newBaseSmall = Math.max(3, newBase - 2);
+
+    let newHeight = Math.floor(Math.random() * 15) + 5; // 5..19
+    if (Math.abs(newHeight - params.height) < 2) {
+      newHeight = params.height >= 13 ? Math.floor(Math.random() * 5) + 5 : Math.floor(Math.random() * 6) + 14;
+    }
+
+    let newRadius = Math.floor(Math.random() * 10) + 2; // 2..11 (đường kính 4..22)
+    if (Math.abs(newRadius - params.radius) < 2) {
+      newRadius = params.radius >= 7 ? Math.floor(Math.random() * 4) + 2 : Math.floor(Math.random() * 4) + 8;
+    }
+
+    const nextParams = {
       ...params,
       base: newBase,
       height: newHeight,
       baseSmall: newBaseSmall,
-      radius: Math.floor(Math.random() * 10) + 2
-    });
+      radius: newRadius
+    };
+    setParams(nextParams);
     setUserAreaInput('');
     setUserCircumInput('');
     setPracticeResult(null);
-    resetPuzzle();
+    resetPuzzle(nextParams);
   };
 
   const handleCheckAnswer = () => {
@@ -964,7 +1085,7 @@ const Shape2DPanel: React.FC = () => {
   };
 
   const info = getFormulaText();
-  const config = getShapeConfig(selectedShape, demoMode);
+  const config = getShapeConfig(selectedShape, demoMode, params);
 
   return (
     <div className="flex flex-col lg:flex-row h-full min-h-[750px]">
@@ -1212,22 +1333,43 @@ const Shape2DPanel: React.FC = () => {
             )}
 
             {selectedShape === 'circle' && (
-              <div className="bg-white p-3 rounded-xl border border-slate-200/90 shadow-xs focus-within:border-amber-400 focus-within:ring-2 focus-within:ring-amber-100 transition-all">
-                <div className="flex justify-between items-center mb-1">
-                  <label className="text-xs font-bold text-slate-500">Bán kính (r):</label>
-                  <span className="text-[10px] font-black text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded">bán kính</span>
+              <>
+                <div className="bg-white p-3 rounded-xl border border-slate-200/90 shadow-xs focus-within:border-amber-400 focus-within:ring-2 focus-within:ring-amber-100 transition-all">
+                  <div className="flex justify-between items-center mb-1">
+                    <label className="text-xs font-bold text-slate-500">Bán kính (r):</label>
+                    <span className="text-[10px] font-black text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded">bán kính</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input 
+                      type="number" 
+                      min="1"
+                      step="0.5"
+                      value={params.radius} 
+                      onChange={(e) => setParams({...params, radius: Math.max(0.5, Number(e.target.value))})} 
+                      className="w-full text-base font-black text-amber-700 outline-none"
+                    />
+                    <span className="text-xs font-bold text-slate-400">{params.unit}</span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <input 
-                    type="number" 
-                    min="1"
-                    value={params.radius} 
-                    onChange={(e) => setParams({...params, radius: Math.max(1, Number(e.target.value))})} 
-                    className="w-full text-base font-black text-amber-700 outline-none"
-                  />
-                  <span className="text-xs font-bold text-slate-400">{params.unit}</span>
+
+                <div className="bg-white p-3 rounded-xl border border-slate-200/90 shadow-xs focus-within:border-sky-400 focus-within:ring-2 focus-within:ring-sky-100 transition-all">
+                  <div className="flex justify-between items-center mb-1">
+                    <label className="text-xs font-bold text-slate-500">Đường kính (d):</label>
+                    <span className="text-[10px] font-black text-sky-600 bg-sky-50 px-1.5 py-0.5 rounded">d = r × 2</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input 
+                      type="number" 
+                      min="1"
+                      step="1"
+                      value={Number((params.radius * 2).toFixed(2))} 
+                      onChange={(e) => setParams({...params, radius: Math.max(0.5, Number(e.target.value) / 2)})} 
+                      className="w-full text-base font-black text-sky-700 outline-none"
+                    />
+                    <span className="text-xs font-bold text-slate-400">{params.unit}</span>
+                  </div>
                 </div>
-              </div>
+              </>
             )}
 
             {/* Chọn đơn vị */}
@@ -1550,8 +1692,9 @@ const Shape2DPanel: React.FC = () => {
                 Math.abs(drawPt.x - footSvgX) <= 34 &&
                 Math.abs(drawPt.y - footSvgY) <= 45;
 
-              // Cho Tam giác tù: tọa độ điểm cắt K trên cạnh CB tại x = 0
-              const kY = -123.08;
+              // Cho Tam giác tù: tính chính xác điểm cắt K trên cạnh CB tại x = 0 và độ nhô overhang
+              const overhang = config.overhang ?? Math.max(26, Math.abs(ax));
+              const kY = -hp * (bw / (bw + overhang));
 
               return (
                 <>
@@ -1597,7 +1740,7 @@ const Shape2DPanel: React.FC = () => {
                         />
                         {/* Phần cố định nằm trong khung hình chữ nhật [0..bw] của Tam giác 2 */}
                         <polygon
-                          points={`${bw},0 ${bw - 60},${-hp} 0,${-hp} 0,${kY}`}
+                          points={`${bw},0 ${bw - overhang},${-hp} 0,${-hp} 0,${kY}`}
                           fill="#10b981"
                           fillOpacity="0.28"
                           stroke="#059669"
@@ -1613,7 +1756,7 @@ const Shape2DPanel: React.FC = () => {
                           className={obtuseShifted ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'}
                         >
                           <polygon
-                            points={`0,0 -60,${-hp} 0,${kY}`}
+                            points={`0,0 ${-overhang},${-hp} 0,${kY}`}
                             fill="#0284c7"
                             fillOpacity="0.32"
                             stroke="#0284c7"
@@ -1621,7 +1764,7 @@ const Shape2DPanel: React.FC = () => {
                             strokeLinejoin="round"
                           />
                           <polygon
-                            points={`-60,${-hp} 0,${-hp} 0,${kY}`}
+                            points={`${-overhang},${-hp} 0,${-hp} 0,${kY}`}
                             fill="#10b981"
                             fillOpacity="0.32"
                             stroke="#059669"
@@ -1631,15 +1774,18 @@ const Shape2DPanel: React.FC = () => {
                           {!obtuseShifted && (
                             <g className="pointer-events-none">
                               <path
-                                d="M -25 -95 Q 75 -135 170 -95"
+                                d={`M ${-overhang * 0.45} ${-hp * 0.6} Q ${bw * 0.42} ${-hp * 0.88} ${bw - overhang * 0.35} ${-hp * 0.6}`}
                                 fill="none"
                                 stroke="#d97706"
                                 strokeWidth="2.5"
                                 strokeDasharray="5 4"
                               />
-                              <polygon points="166,-102 178,-92 164,-90" fill="#d97706" />
-                              <rect x="-56" y="-110" width="52" height="20" rx="6" fill="#fef3c7" stroke="#d97706" strokeWidth="1.2" />
-                              <text x="-30" y="-96" textAnchor="middle" className="text-[10px] font-black fill-amber-900">
+                              <polygon
+                                points={`${bw - overhang * 0.35 - 4},${-hp * 0.6 - 7} ${bw - overhang * 0.35 + 8},${-hp * 0.6 + 3} ${bw - overhang * 0.35 - 6},${-hp * 0.6 + 5}`}
+                                fill="#d97706"
+                              />
+                              <rect x={-overhang * 0.5 - 26} y={-hp * 0.6 - 15} width="52" height="20" rx="6" fill="#fef3c7" stroke="#d97706" strokeWidth="1.2" />
+                              <text x={-overhang * 0.5} y={-hp * 0.6 - 1} textAnchor="middle" className="text-[10px] font-black fill-amber-900">
                                 Kéo sang ➜
                               </text>
                             </g>
@@ -1658,17 +1804,22 @@ const Shape2DPanel: React.FC = () => {
                       />
                     )}
 
-                    {/* Ký hiệu 3 cạnh bằng nhau cho 4. Tam giác đều */}
-                    {demoMode === 4 && !isTriangleRectComplete && (
-                      <g stroke="#0369a1" strokeWidth="2.5" strokeLinecap="round" className="pointer-events-none">
-                        {/* Cạnh đáy */}
-                        <line x1="100" y1="-5" x2="100" y2="5" />
-                        {/* Cạnh trái */}
-                        <line x1="45" y1="-89" x2="55" y2="-84" />
-                        {/* Cạnh phải */}
-                        <line x1="155" y1="-89" x2="145" y2="-84" />
-                      </g>
-                    )}
+                    {/* Ký hiệu cạnh đáy & 2 cạnh bên cho 4. Tam giác đều / cân */}
+                    {demoMode === 4 && !isTriangleRectComplete && (() => {
+                      const lenLeft = Math.hypot(ax, hp) || 1;
+                      const nxL = (hp / lenLeft) * 5;
+                      const nyL = (ax / lenLeft) * 5;
+                      const lenRight = Math.hypot(bw - ax, hp) || 1;
+                      const nxR = (-hp / lenRight) * 5;
+                      const nyR = ((bw - ax) / lenRight) * 5;
+                      return (
+                        <g stroke="#0369a1" strokeWidth="2.5" strokeLinecap="round" className="pointer-events-none">
+                          <line x1={bw / 2} y1="-5" x2={bw / 2} y2="5" />
+                          <line x1={ax / 2 - nxL} y1={-hp / 2 - nyL} x2={ax / 2 + nxL} y2={-hp / 2 + nyL} />
+                          <line x1={(bw + ax) / 2 - nxR} y1={-hp / 2 - nyR} x2={(bw + ax) / 2 + nxR} y2={-hp / 2 + nyR} />
+                        </g>
+                      );
+                    })()}
 
                     {/* Đoạn kéo dài cạnh đáy cho Tam giác tù */}
                     {demoMode === 2 && (isAltitudeDrawn || isDrawingAltitude || isClickDrawMode) && !isTriangleRectComplete && (
@@ -1959,7 +2110,7 @@ const Shape2DPanel: React.FC = () => {
                           {!rightPieceSnapped && (
                             <g className="pointer-events-none">
                               <text
-                                x={demoMode === 2 ? 75 : demoMode === 3 ? bw * 0.65 : (bw + altX) / 2 + 12}
+                                x={demoMode === 2 ? (bw - overhang) / 2 : demoMode === 3 ? bw * 0.65 : (bw + altX) / 2 + 10}
                                 y={-hp * 0.68}
                                 textAnchor="middle"
                                 className="text-[11px] font-black fill-emerald-950"
@@ -1967,7 +2118,7 @@ const Shape2DPanel: React.FC = () => {
                                 {demoMode === 1 || demoMode === 4 ? 'Mảnh phải' : 'Tam giác 2'}
                               </text>
                               <text
-                                x={demoMode === 2 ? 75 : demoMode === 3 ? bw * 0.65 : (bw + altX) / 2 + 12}
+                                x={demoMode === 2 ? (bw - overhang) / 2 : demoMode === 3 ? bw * 0.65 : (bw + altX) / 2 + 10}
                                 y={-hp * 0.54}
                                 textAnchor="middle"
                                 className="text-[10px] font-bold fill-emerald-800"
@@ -2032,6 +2183,10 @@ const Shape2DPanel: React.FC = () => {
               const oy = config.originY ?? 325;
               const bw = config.baseWidth ?? 250;
               const sbw = config.smallBaseWidth ?? 150;
+              const diffW = config.diffWidth ?? Math.max(24, bw - sbw);
+              const leftWing = config.leftWing ?? Math.round(diffW / 2);
+              const leftTargetX = config.leftTargetX ?? 65;
+              const rightTargetX = config.rightTargetX ?? 525;
               const hp = config.heightPx ?? 160;
               const leftAltX = config.leftAltX ?? 50;
               const rightAltX = config.rightAltX ?? 200;
@@ -2053,14 +2208,18 @@ const Shape2DPanel: React.FC = () => {
               const diffBaseVal = Number((params.base - params.baseSmall).toFixed(2));
               const triAreaVal = Number((((params.base - params.baseSmall) * params.height) / 2).toFixed(2));
               const rightTargetDone = trapTriRightSnapped && (demoMode === 2 || trapTriLeftSnapped);
+              const s1BadgeText = `S₁ = b × h = ${rectAreaVal} ${params.unit}²`;
+              const s1BadgeW = Math.max(sbw + 20, s1BadgeText.length * 6.6 + 18);
+              const s2BadgeText = `S₂ = (a-b)×h:2 = ${triAreaVal} ${params.unit}²`;
+              const s2BadgeW = Math.max(158, s2BadgeText.length * 6.5 + 18);
 
               return (
                 <>
                   {/* GIAI ĐOẠN 2: KHUNG ĐÍCH TÁCH HÌNH (Trái: Hình chữ nhật | Phải: Tam giác vuông) */}
                   {isTrapAltComplete && (
                     <g className="pointer-events-none">
-                      {/* Khung 1 (Bên trái): Hình chữ nhật [65..215, y: 165..325] */}
-                      <g transform="translate(65, 165)">
+                      {/* Khung 1 (Bên trái): Hình chữ nhật */}
+                      <g transform={`translate(${leftTargetX}, ${oy - hp})`}>
                         <rect
                           x="0"
                           y="0"
@@ -2083,9 +2242,9 @@ const Shape2DPanel: React.FC = () => {
                         </text>
                         {trapRectSnapped ? (
                           <>
-                            <rect x="-10" y="-42" width={sbw + 20} height="22" rx="6" fill="#7c3aed" />
+                            <rect x={sbw / 2 - s1BadgeW / 2} y="-42" width={s1BadgeW} height="22" rx="6" fill="#7c3aed" />
                             <text x={sbw / 2} y="-27" textAnchor="middle" className="text-[10px] font-black fill-white font-mono">
-                              S₁ = b × h = {rectAreaVal} {params.unit}²
+                              {s1BadgeText}
                             </text>
                             {(() => {
                               const bTrapText = `b = ${params.baseSmall} ${params.unit}`;
@@ -2113,12 +2272,12 @@ const Shape2DPanel: React.FC = () => {
                         )}
                       </g>
 
-                      {/* Khung 2 (Bên phải): 2 Tam giác vuông ghép hoặc 1 Tam giác vuông [525..625, y: 165..325] */}
-                      <g transform="translate(525, 165)">
+                      {/* Khung 2 (Bên phải): 2 Tam giác vuông ghép hoặc 1 Tam giác vuông */}
+                      <g transform={`translate(${rightTargetX}, ${oy - hp})`}>
                         {demoMode === 1 ? (
                           <>
                             <polygon
-                              points="0,160 100,160 50,0"
+                              points={`0,${hp} ${diffW},${hp} ${leftWing},0`}
                               fill={rightTargetDone ? "#d1fae5" : "#0284c7"}
                               fillOpacity={rightTargetDone ? "0.22" : "0.05"}
                               stroke="#059669"
@@ -2126,10 +2285,10 @@ const Shape2DPanel: React.FC = () => {
                               strokeDasharray={rightTargetDone ? "none" : "6 4"}
                             />
                             <line
-                              x1="50"
+                              x1={leftWing}
                               y1="0"
-                              x2="50"
-                              y2="160"
+                              x2={leftWing}
+                              y2={hp}
                               stroke="#dc2626"
                               strokeWidth="2"
                               strokeDasharray="4 4"
@@ -2137,7 +2296,7 @@ const Shape2DPanel: React.FC = () => {
                           </>
                         ) : (
                           <polygon
-                            points="0,160 100,160 0,0"
+                            points={`0,${hp} ${diffW},${hp} 0,0`}
                             fill={rightTargetDone ? "#d1fae5" : "#10b981"}
                             fillOpacity={rightTargetDone ? "0.22" : "0.05"}
                             stroke="#059669"
@@ -2146,7 +2305,7 @@ const Shape2DPanel: React.FC = () => {
                           />
                         )}
                         <text
-                          x="50"
+                          x={diffW / 2}
                           y="-12"
                           textAnchor="middle"
                           className="text-[11px] font-black fill-emerald-800"
@@ -2155,17 +2314,17 @@ const Shape2DPanel: React.FC = () => {
                         </text>
                         {rightTargetDone ? (
                           <>
-                            <rect x="-32" y="-42" width="164" height="22" rx="6" fill="#059669" />
-                            <text x="50" y="-27" textAnchor="middle" className="text-[10px] font-black fill-white font-mono">
-                              S₂ = (a-b)×h:2 = {triAreaVal} {params.unit}²
+                            <rect x={diffW / 2 - s2BadgeW / 2} y="-42" width={s2BadgeW} height="22" rx="6" fill="#059669" />
+                            <text x={diffW / 2} y="-27" textAnchor="middle" className="text-[10px] font-black fill-white font-mono">
+                              {s2BadgeText}
                             </text>
                             {(() => {
                               const diffText = `Đáy = a - b = ${diffBaseVal} ${params.unit}`;
-                              const diffW = Math.max(128, diffText.length * 6.5 + 16);
+                              const diffWBox = Math.max(128, diffText.length * 6.5 + 16);
                               return (
                                 <>
-                                  <rect x={50 - diffW / 2} y={hp + 10} width={diffW} height="20" rx="5" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.2" />
-                                  <text x="50" y={hp + 24} textAnchor="middle" className="text-[10px] font-black fill-emerald-800 font-mono">
+                                  <rect x={diffW / 2 - diffWBox / 2} y={hp + 10} width={diffWBox} height="20" rx="5" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.2" />
+                                  <text x={diffW / 2} y={hp + 24} textAnchor="middle" className="text-[10px] font-black fill-emerald-800 font-mono">
                                     {diffText}
                                   </text>
                                 </>
@@ -2173,7 +2332,7 @@ const Shape2DPanel: React.FC = () => {
                             })()}
                           </>
                         ) : (
-                          <text x="50" y={hp / 2 + 26} textAnchor="middle" className="text-[10px] font-bold fill-emerald-600">
+                          <text x={diffW / 2} y={hp / 2 + 22} textAnchor="middle" className="text-[10px] font-bold fill-emerald-600">
                             {demoMode === 1 ? 'Ghép 2 TG vào đây' : 'Kéo TG vào đây'}
                           </text>
                         )}
@@ -2469,15 +2628,17 @@ const Shape2DPanel: React.FC = () => {
                           />
                           {!trapTriLeftSnapped ? (
                             <g className="pointer-events-none">
-                              <text x="31" y={-hp * 0.36} textAnchor="middle" className="text-[10px] font-black fill-sky-950">
+                              <text x={leftAltX * 0.65} y={-hp * 0.36} textAnchor="middle" className="text-[10px] font-black fill-sky-950">
                                 TG 1
                               </text>
-                              <text x="31" y={-hp * 0.22} textAnchor="middle" className="text-[9px] font-bold fill-sky-900">
-                                Kéo ➜
-                              </text>
+                              {leftAltX >= 28 && (
+                                <text x={leftAltX * 0.65} y={-hp * 0.22} textAnchor="middle" className="text-[9px] font-bold fill-sky-900">
+                                  Kéo ➜
+                                </text>
+                              )}
                             </g>
                           ) : (
-                            <text x="34" y={-hp * 0.25} textAnchor="middle" className="text-[10px] font-black fill-sky-950 pointer-events-none">
+                            <text x={leftAltX * 0.68} y={-hp * 0.25} textAnchor="middle" className="text-[10px] font-black fill-sky-950 pointer-events-none">
                               TG 1
                             </text>
                           )}
@@ -2503,25 +2664,27 @@ const Shape2DPanel: React.FC = () => {
                         {!trapTriRightSnapped ? (
                           <g className="pointer-events-none">
                             <text
-                              x={demoMode === 1 ? 218 : 185}
+                              x={rightAltX + (bw - rightAltX) * 0.35}
                               y={-hp * 0.36}
                               textAnchor="middle"
                               className="text-[10px] font-black fill-emerald-950"
                             >
                               {demoMode === 1 ? 'TG 2' : 'Tam giác'}
                             </text>
-                            <text
-                              x={demoMode === 1 ? 218 : 185}
-                              y={-hp * 0.22}
-                              textAnchor="middle"
-                              className="text-[9px] font-bold fill-emerald-900"
-                            >
-                              Kéo ➜
-                            </text>
+                            {(bw - rightAltX) >= 34 && (
+                              <text
+                                x={rightAltX + (bw - rightAltX) * 0.35}
+                                y={-hp * 0.22}
+                                textAnchor="middle"
+                                className="text-[9px] font-bold fill-emerald-900"
+                              >
+                                Kéo ➜
+                              </text>
+                            )}
                           </g>
                         ) : (
                           <text
-                            x={demoMode === 1 ? 217 : 185}
+                            x={rightAltX + (bw - rightAltX) * 0.35}
                             y={-hp * 0.25}
                             textAnchor="middle"
                             className="text-[10px] font-black fill-emerald-950 pointer-events-none"
@@ -2533,7 +2696,7 @@ const Shape2DPanel: React.FC = () => {
 
                       {/* Banner rút ra công thức diện tích Hình thang sau khi ghép đủ các mảnh */}
                       {isTrapExploreComplete && (
-                        <g transform="translate(335, 382)" className="pointer-events-none">
+                        <g transform={`translate(380, ${Math.min(394, oy + 52)})`} className="pointer-events-none">
                           <rect x="-255" y="-4" width="510" height="46" rx="10" fill="#065f46" opacity="0.96" />
                           <text x="0" y="14" textAnchor="middle" className="text-[11px] font-extrabold fill-emerald-100 font-sans">
                             S(hình thang) = S(Hình chữ nhật) + S({demoMode === 1 ? '2 Tam giác vuông' : 'Tam giác vuông'})
@@ -2551,74 +2714,77 @@ const Shape2DPanel: React.FC = () => {
 
             {/* ================= 3. HÌNH TRÒN ================= */}
             {selectedShape === 'circle' && (
-              demoMode === 1 ? (
-                /* Tab 1: Chu vi hình tròn (Bán kính & Đường kính) */
-                <g transform="translate(380, 232)" filter="url(#shapeShadow)">
-                  {/* Đường tròn chính */}
-                  <circle 
-                    r="128" 
-                    fill="#10b981" 
-                    fillOpacity="0.14" 
-                    stroke="#059669" 
-                    strokeWidth="4" 
-                  />
-                  
-                  {/* Vành chu vi phát sáng nhẹ */}
-                  <circle 
-                    r="128" 
-                    fill="none" 
-                    stroke="#14b8a6" 
-                    strokeWidth="8" 
-                    strokeOpacity="0.25"
-                  />
+              demoMode === 1 ? (() => {
+                /* Tab 1: Chu vi hình tròn (Bán kính & Đường kính thay đổi tỉ lệ theo số đo) */
+                const R = config.circleRadiusPx1 ?? 112;
+                const dText = `d = ${Number((params.radius * 2).toFixed(2))} ${params.unit}`;
+                const dW = Math.max(96, dText.length * 7.5 + 20);
+                const rText = `r = ${params.radius} ${params.unit}`;
+                const rW = Math.max(82, rText.length * 7.5 + 18);
+                const cText = `C = d × 3,14 = ${calculateCircumference()} ${params.unit}`;
+                const cW = Math.max(190, cText.length * 7.4 + 24);
+                const cBoxY = Math.max(54, R + 16);
 
-                  {/* Bán kính r (đỏ từ tâm lên trên) */}
-                  <line x1="0" y1="0" x2="0" y2="-128" stroke="#dc2626" strokeWidth="3" />
-                  <circle cx="0" cy="0" r="5" fill="#dc2626" />
-                  <circle cx="0" cy="-128" r="4" fill="#dc2626" />
-                  
-                  {/* Nhãn r */}
-                  {(() => {
-                    const rText = `r = ${params.radius} ${params.unit}`;
-                    const rW = Math.max(82, rText.length * 7.5 + 18);
-                    return (
-                      <>
-                        <rect x="10" y="-75" width={rW} height="24" rx="6" fill="#ffffff" stroke="#fca5a5" strokeWidth="1.5" />
-                        <text x={10 + rW / 2} y="-59" textAnchor="middle" className="text-xs font-black fill-rose-600 font-mono">
-                          {rText}
-                        </text>
-                      </>
-                    );
-                  })()}
+                return (
+                  <g transform="translate(380, 228)" filter="url(#shapeShadow)">
+                    {/* Đường tròn chính */}
+                    <circle 
+                      r={R} 
+                      fill="#10b981" 
+                      fillOpacity="0.14" 
+                      stroke="#059669" 
+                      strokeWidth="4" 
+                    />
+                    
+                    {/* Vành chu vi phát sáng nhẹ */}
+                    <circle 
+                      r={R} 
+                      fill="none" 
+                      stroke="#14b8a6" 
+                      strokeWidth="8" 
+                      strokeOpacity="0.25"
+                    />
 
-                  {/* Đường kính d (xanh dương nét đứt nằm ngang) */}
-                  <line x1="-128" y1="0" x2="128" y2="0" stroke="#0284c7" strokeWidth="2.5" strokeDasharray="6 4" />
-                  <circle cx="-128" cy="0" r="4" fill="#0284c7" />
-                  <circle cx="128" cy="0" r="4" fill="#0284c7" />
+                    {/* Bán kính r (đỏ từ tâm lên trên) */}
+                    <line x1="0" y1="0" x2="0" y2={-R} stroke="#dc2626" strokeWidth="3" />
+                    <circle cx="0" cy="0" r="5" fill="#dc2626" />
+                    <circle cx="0" cy={-R} r="4" fill="#dc2626" />
+                    
+                    {/* Nhãn r */}
+                    <rect x="10" y={-R / 2 - 12} width={rW} height="24" rx="6" fill="#ffffff" stroke="#fca5a5" strokeWidth="1.5" />
+                    <text x={10 + rW / 2} y={-R / 2 + 4} textAnchor="middle" className="text-xs font-black fill-rose-600 font-mono">
+                      {rText}
+                    </text>
 
-                  {/* Nhãn d */}
-                  <rect x="-55" y="12" width="110" height="24" rx="6" fill="#ffffff" stroke="#bae6fd" strokeWidth="1.5" />
-                  <text x="0" y="28" textAnchor="middle" className="text-xs font-black fill-sky-700 font-mono">
-                    d = {params.radius * 2} {params.unit}
-                  </text>
-                  
-                  {/* Nhãn Tâm O */}
-                  <circle cx="0" cy="0" r="4" fill="#1e293b" />
-                  <text x="-16" y="-8" className="text-sm font-black fill-slate-800 font-serif">O</text>
+                    {/* Đường kính d (xanh dương nét đứt nằm ngang) */}
+                    <line x1={-R} y1="0" x2={R} y2="0" stroke="#0284c7" strokeWidth="2.5" strokeDasharray="6 4" />
+                    <circle cx={-R} cy="0" r="4" fill="#0284c7" />
+                    <circle cx={R} cy="0" r="4" fill="#0284c7" />
 
-                  {/* Nhãn Chu vi C viền ngoài */}
-                  <rect x="-95" y="142" width="190" height="26" rx="8" fill="#ecfdf5" stroke="#10b981" strokeWidth="1.5" />
-                  <text x="0" y="159" textAnchor="middle" className="text-xs font-black fill-emerald-800 font-mono">
-                    C = d × 3,14 = {calculateCircumference()} {params.unit}
-                  </text>
-                </g>
-              ) : (() => {
+                    {/* Nhãn d */}
+                    <rect x={-dW / 2} y="12" width={dW} height="24" rx="6" fill="#ffffff" stroke="#bae6fd" strokeWidth="1.5" />
+                    <text x="0" y="28" textAnchor="middle" className="text-xs font-black fill-sky-700 font-mono">
+                      {dText}
+                    </text>
+                    
+                    {/* Nhãn Tâm O */}
+                    <circle cx="0" cy="0" r="4" fill="#1e293b" />
+                    <text x="-16" y="-8" className="text-sm font-black fill-slate-800 font-serif">O</text>
+
+                    {/* Nhãn Chu vi C viền ngoài */}
+                    <rect x={-cW / 2} y={cBoxY} width={cW} height="26" rx="8" fill="#ecfdf5" stroke="#10b981" strokeWidth="1.5" />
+                    <text x="0" y={cBoxY + 17} textAnchor="middle" className="text-xs font-black fill-emerald-800 font-mono">
+                      {cText}
+                    </text>
+                  </g>
+                );
+              })() : (() => {
                 /* Tab 2: Khám phá Diện tích hình tròn — Cắt N phần bằng nhau (4, 8, 16, 32, 64) ghép hình chữ nhật */
                 const N = circleSlices;
                 const M = N / 2;
-                const R = 104;
+                const R = config.circleRadiusPx2 ?? 84;
                 const circX = 380;
-                const circY = 228;
+                const circY = 222;
                 const theta = (2 * Math.PI) / N;
                 const halfTheta = theta / 2;
 
@@ -2750,40 +2916,46 @@ const Shape2DPanel: React.FC = () => {
                     )}
 
                     {/* Kích thước & gợi ý khi đã ghép (Hiển thị kích thước & gợi ý Bật/Tắt) */}
-                    {showCircleHints && hintOpacity > 0.02 && (
-                      <g className="pointer-events-none" opacity={hintOpacity}>
-                        {/* Dấu ngoặc nhọn chiều dài đáy = 3,14 x r */}
-                        <path d={bracePath} fill="none" stroke="#0f766e" strokeWidth="2.4" strokeLinecap="round" />
-                        <rect x={bmid - 92} y={yBrace + 22} width="184" height="26" rx="8" fill="#ffffff" stroke="#14b8a6" strokeWidth="1.8" />
-                        <text x={bmid} y={yBrace + 39} textAnchor="middle" className="text-xs font-black fill-teal-900 font-mono">
-                          3,14 × r (= {(params.radius * 3.14).toFixed(1)} {params.unit})
-                        </text>
+                    {showCircleHints && hintOpacity > 0.02 && (() => {
+                      const lenLabel = `3,14 × r (= ${Number((params.radius * 3.14).toFixed(2))} ${params.unit})`;
+                      const lenBoxW = Math.max(184, lenLabel.length * 7.4 + 20);
+                      const rSideLabel = `r = ${params.radius} ${params.unit}`;
+                      const rSideBoxW = Math.max(76, rSideLabel.length * 7.5 + 16);
+                      return (
+                        <g className="pointer-events-none" opacity={hintOpacity}>
+                          {/* Dấu ngoặc nhọn chiều dài đáy = 3,14 x r */}
+                          <path d={bracePath} fill="none" stroke="#0f766e" strokeWidth="2.4" strokeLinecap="round" />
+                          <rect x={bmid - lenBoxW / 2} y={yBrace + 22} width={lenBoxW} height="26" rx="8" fill="#ffffff" stroke="#14b8a6" strokeWidth="1.8" />
+                          <text x={bmid} y={yBrace + 39} textAnchor="middle" className="text-xs font-black fill-teal-900 font-mono">
+                            {lenLabel}
+                          </text>
 
-                        {/* Nhãn chiều rộng = r ở cạnh bên */}
-                        <line x1={sideTopX} y1={sideTopY} x2={sideBotX} y2={sideBotY} stroke="#dc2626" strokeWidth="2.4" />
-                        <line x1={sideTopX - 5} y1={sideTopY} x2={sideTopX + 5} y2={sideTopY} stroke="#dc2626" strokeWidth="2" />
-                        <line x1={sideBotX - 5} y1={sideBotY} x2={sideBotX + 5} y2={sideBotY} stroke="#dc2626" strokeWidth="2" />
-                        <rect x={sideMidX + 10} y={sideMidY - 13} width="76" height="24" rx="6" fill="#ffffff" stroke="#fca5a5" strokeWidth="1.6" />
-                        <text x={sideMidX + 48} y={sideMidY + 3} textAnchor="middle" className="text-xs font-black fill-rose-600 font-mono">
-                          r = {params.radius} {params.unit}
-                        </text>
+                          {/* Nhãn chiều rộng = r ở cạnh bên */}
+                          <line x1={sideTopX} y1={sideTopY} x2={sideBotX} y2={sideBotY} stroke="#dc2626" strokeWidth="2.4" />
+                          <line x1={sideTopX - 5} y1={sideTopY} x2={sideTopX + 5} y2={sideTopY} stroke="#dc2626" strokeWidth="2" />
+                          <line x1={sideBotX - 5} y1={sideBotY} x2={sideBotX + 5} y2={sideBotY} stroke="#dc2626" strokeWidth="2" />
+                          <rect x={sideMidX + 10} y={sideMidY - 13} width={rSideBoxW} height="24" rx="6" fill="#ffffff" stroke="#fca5a5" strokeWidth="1.6" />
+                          <text x={sideMidX + 10 + rSideBoxW / 2} y={sideMidY + 3} textAnchor="middle" className="text-xs font-black fill-rose-600 font-mono">
+                            {rSideLabel}
+                          </text>
 
-                        {/* Khung nét đứt minh họa hình chữ nhật chuẩn khi N >= 16 */}
-                        {N >= 16 && u > 0.92 && (
-                          <rect
-                            x={startX - step / 2}
-                            y={yTop}
-                            width={(M + 0.5) * step}
-                            height={rectH}
-                            fill="none"
-                            stroke="#059669"
-                            strokeWidth="2"
-                            strokeDasharray="6 4"
-                            rx="2"
-                          />
-                        )}
-                      </g>
-                    )}
+                          {/* Khung nét đứt minh họa hình chữ nhật chuẩn khi N >= 16 */}
+                          {N >= 16 && u > 0.92 && (
+                            <rect
+                              x={startX - step / 2}
+                              y={yTop}
+                              width={(M + 0.5) * step}
+                              height={rectH}
+                              fill="none"
+                              stroke="#059669"
+                              strokeWidth="2"
+                              strokeDasharray="6 4"
+                              rx="2"
+                            />
+                          )}
+                        </g>
+                      );
+                    })()}
                   </g>
                 );
               })()
