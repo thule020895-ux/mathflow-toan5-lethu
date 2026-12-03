@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Trophy, 
-  Target, 
   Lightbulb, 
   CheckCircle2, 
   XCircle, 
@@ -11,21 +10,15 @@ import {
   RotateCcw, 
   BookOpen, 
   Award, 
-  Flame, 
-  ChevronRight, 
-  Star, 
-  Clock, 
   Sparkles,
-  HelpCircle,
-  Shapes,
-  Maximize2,
-  Check,
   GraduationCap,
   Volume2,
-  VolumeX
+  VolumeX,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { QUESTION_SETS } from './conquerAdvancedSets';
+import { QUESTION_SETS, type AdvancedQuestion } from './conquerAdvancedSets';
 import { ConquerIllustration } from './ConquerIllustrations';
 import { InlineCanvasZoom } from './InteractiveBoardZoom';
 import { playCorrectSound, playWrongSound } from './gameSoundEffects';
@@ -53,11 +46,83 @@ const renderTextWithSup = (text: string) => {
   });
 };
 
+const SOLUTION_LABELS = ['A', 'B', 'C', 'D'];
+
+const StructuredSolutionView: React.FC<{ question: AdvancedQuestion }> = ({ question }) => {
+  const answerDisplay = question.finalAnswer || question.options[question.correctIndex];
+  const answerLetter = SOLUTION_LABELS[question.correctIndex];
+
+  return (
+    <div className="space-y-3 text-xs sm:text-sm text-slate-800">
+      {/* Vì sao chọn phương pháp này */}
+      {question.methodWhy && (
+        <div className="bg-sky-50/85 border border-sky-200 rounded-xl p-2.5 sm:p-3">
+          <div className="font-black text-sky-900 mb-1 flex items-center gap-1.5 text-xs uppercase tracking-wide">
+            <Sparkles size={14} className="text-sky-600 shrink-0" />
+            <span>Vì sao chọn phương pháp này?</span>
+          </div>
+          <p className="text-slate-700 font-medium leading-relaxed">
+            {renderTextWithSup(question.methodWhy)}
+          </p>
+        </div>
+      )}
+
+      {/* Các bước giải chi tiết */}
+      <div className="bg-white/95 p-2.5 sm:p-3.5 rounded-xl border border-amber-200/80">
+        <div className="font-black text-amber-900 mb-2 flex items-center gap-1.5 text-xs uppercase tracking-wide">
+          <BookOpen size={15} className="text-amber-600 shrink-0" />
+          <span>Các bước giải chi tiết</span>
+        </div>
+        {question.steps && question.steps.length > 0 ? (
+          <ol className="space-y-2 text-slate-700 font-medium leading-relaxed">
+            {question.steps.map((step, stepIdx) => (
+              <li key={stepIdx} className="flex items-start gap-2.5">
+                <span className="w-5 h-5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                  {stepIdx + 1}
+                </span>
+                <span className="flex-1">{renderTextWithSup(step)}</span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="font-medium leading-relaxed text-slate-700">{renderTextWithSup(question.solution)}</p>
+        )}
+      </div>
+
+      {/* ĐÁP SỐ nổi bật */}
+      <div className="bg-emerald-50 border-2 border-emerald-400 rounded-xl px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 font-black text-emerald-900">
+          <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
+          <span className="uppercase text-xs tracking-wide">Đáp số:</span>
+          <span className="text-sm sm:text-base text-emerald-800">{renderTextWithSup(answerDisplay)}</span>
+        </div>
+        <span className="text-[11px] font-black bg-emerald-600 text-white px-2.5 py-0.5 rounded-md">
+          Chọn đáp án {answerLetter}
+        </span>
+      </div>
+
+      {/* NHỚ CÁCH LÀM */}
+      {question.rememberTip && (
+        <div className="bg-amber-50 border border-amber-300 rounded-xl p-2.5 sm:p-3">
+          <div className="font-black text-amber-900 mb-1 flex items-center gap-1.5 text-xs uppercase tracking-wide">
+            <GraduationCap size={15} className="text-amber-600 shrink-0" />
+            <span>Nhớ cách làm</span>
+          </div>
+          <p className="text-amber-950 font-semibold leading-relaxed">
+            {renderTextWithSup(question.rememberTip)}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const ConquerPanel: React.FC = () => {
   const [selectedSetId, setSelectedSetId] = useState<string | null>(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState<number>(0);
   const [userAnswers, setUserAnswers] = useState<{ [qIndex: number]: number }>({});
-  const [showHint, setShowHint] = useState<boolean>(false);
+  const [revealedHintCount, setRevealedHintCount] = useState<number>(0);
+  const [showQuestionSolution, setShowQuestionSolution] = useState<boolean>(false);
   const [completedSets, setCompletedSets] = useState<{ [setId: string]: { correct: number; total: number } }>({});
   const [completed, setCompleted] = useState<boolean>(false);
   const [showSummarySolutions, setShowSummarySolutions] = useState<boolean>(false);
@@ -69,12 +134,14 @@ export const ConquerPanel: React.FC = () => {
   const currentQ = activeSet.questions[currentQuestionIndex];
   const selectedOption = userAnswers[currentQuestionIndex] ?? null;
   const isAnswered = selectedOption !== null;
+  const hintLevels = currentQ.hints && currentQ.hints.length > 0 ? currentQ.hints : [currentQ.hint];
 
   const handleSelectSet = (setId: string) => {
     setSelectedSetId(setId);
     setCurrentQuestionIndex(0);
     setUserAnswers({});
-    setShowHint(false);
+    setRevealedHintCount(0);
+    setShowQuestionSolution(false);
     setCompleted(false);
     setShowSummarySolutions(false);
   };
@@ -94,14 +161,18 @@ export const ConquerPanel: React.FC = () => {
       });
     } else {
       playWrongSound(soundEnabled);
-      setShowHint(true);
     }
+  };
+
+  const handleNextHint = () => {
+    setRevealedHintCount(prev => Math.min(hintLevels.length, prev + 1));
   };
 
   const handleNext = () => {
     if (currentQuestionIndex < activeSet.questions.length - 1) {
       setCurrentQuestionIndex(prev => prev + 1);
-      setShowHint(false);
+      setRevealedHintCount(0);
+      setShowQuestionSolution(false);
     } else {
       setCompleted(true);
       const totalCorrect = Object.entries(userAnswers).filter(
@@ -121,13 +192,15 @@ export const ConquerPanel: React.FC = () => {
 
   const handleJumpToQuestion = (idx: number) => {
     setCurrentQuestionIndex(idx);
-    setShowHint(false);
+    setRevealedHintCount(0);
+    setShowQuestionSolution(false);
   };
 
   const handleResetSet = () => {
     setCurrentQuestionIndex(0);
     setUserAnswers({});
-    setShowHint(false);
+    setRevealedHintCount(0);
+    setShowQuestionSolution(false);
     setCompleted(false);
     setShowSummarySolutions(false);
   };
@@ -388,40 +461,14 @@ export const ConquerPanel: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Gợi ý tư duy dạng toggle gọn gàng */}
-                <div className="bg-amber-50/60 p-2.5 rounded-xl border border-amber-300/80 text-xs flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="font-black text-amber-900 flex items-center gap-1">
-                      <Lightbulb size={14} className="text-amber-600" />
-                      Gợi ý tư duy nhanh
-                    </span>
-                    <button
-                      onClick={() => setShowHint(prev => !prev)}
-                      className="text-[11px] font-extrabold text-amber-800 hover:text-amber-950 underline cursor-pointer"
-                    >
-                      {showHint ? 'Thu gọn' : 'Xem chi tiết'}
-                    </button>
-                  </div>
-                  
-                  {showHint && (
-                    <motion.p
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      className="text-slate-700 leading-snug font-medium pt-1 border-t border-amber-200"
-                    >
-                      {renderTextWithSup(currentQ.hint)}
-                    </motion.p>
-                  )}
-                </div>
-
               </div>
 
-              {/* CỘT PHẢI (7 phần): CÂU HỎI -> ĐÁP ÁN NGAY DƯỚI -> HƯỚNG DẪN NGAY DƯỚI */}
+              {/* CỘT PHẢI (7 phần): CÂU HỎI -> ĐÁP ÁN -> GỢI Ý / XEM LỜI GIẢI */}
               <div className="lg:col-span-7 flex flex-col justify-start gap-2.5">
                 
                 {/* 1. KHUNG CÂU HỎI */}
                 <div className="bg-amber-50/50 p-3 sm:p-3.5 rounded-xl border-2 border-amber-300 shadow-sm">
-                  <div className="flex items-center justify-between gap-2 mb-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                     <span className="text-[11px] font-black uppercase text-amber-900 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-md">
                       Câu hỏi {currentQuestionIndex + 1}/{totalQuestions}
                       {currentQ.level ? ` · ${currentQ.level}` : ''}
@@ -484,68 +531,137 @@ export const ConquerPanel: React.FC = () => {
                   })}
                 </div>
 
-                {/* 3. PHÂN TÍCH & LỜI GIẢI CHI TIẾT */}
+                {/* 3. KẾT QUẢ & NÚT XEM LỜI GIẢI CHI TIẾT */}
                 {isAnswered ? (
                   <motion.div
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className={`p-3 rounded-xl border-2 leading-snug shadow-sm ${
+                    className={`p-3 rounded-xl border-2 leading-snug shadow-sm space-y-2.5 ${
                       selectedOption === currentQ.correctIndex
                         ? 'bg-emerald-50/70 border-emerald-400 text-slate-800'
                         : 'bg-amber-50/70 border-amber-400 text-slate-800'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-black/5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 font-black text-xs sm:text-sm uppercase">
                         {selectedOption === currentQ.correctIndex ? (
                           <>
-                            <CheckCircle2 size={16} className="text-emerald-600" />
+                            <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
                             <span className="text-emerald-700">Chính xác! (+10 điểm)</span>
                           </>
                         ) : (
                           <>
-                            <XCircle size={16} className="text-rose-600" />
-                            <span className="text-rose-700">Chưa chính xác! Xem phân tích bên dưới:</span>
+                            <XCircle size={16} className="text-rose-600 shrink-0" />
+                            <span className="text-rose-700">
+                              Chưa chính xác! Đáp án đúng là {SOLUTION_LABELS[currentQ.correctIndex]}
+                            </span>
                           </>
                         )}
                       </div>
 
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setShowQuestionSolution(prev => !prev)}
+                          className="bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-1.5 rounded-xl font-black text-xs flex items-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer"
+                        >
+                          {showQuestionSolution ? <EyeOff size={14} /> : <Eye size={14} />}
+                          <span>{showQuestionSolution ? 'ẨN LỜI GIẢI' : 'XEM LỜI GIẢI'}</span>
+                        </button>
+
+                        <button
+                          onClick={handleNext}
+                          className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white px-3.5 py-1.5 rounded-xl font-black text-xs flex items-center gap-1.5 shadow-sm shadow-amber-500/25 transition-all hover:scale-[1.02] active:scale-95 cursor-pointer"
+                        >
+                          <span>{currentQuestionIndex < totalQuestions - 1 ? 'Câu tiếp theo' : 'Xem kết quả'}</span>
+                          <ArrowRight size={14} />
+                        </button>
+                      </div>
+                    </div>
+
+                    {!showQuestionSolution && (
+                      <p className="text-xs font-bold text-slate-600">
+                        Nhấn nút <span className="text-sky-700 font-black">XEM LỜI GIẢI</span> để xem giải thích phương pháp, từng bước tính, đáp số và ghi nhớ cách làm.
+                      </p>
+                    )}
+
+                    {showQuestionSolution && (
+                      <div className="pt-2 border-t border-black/10">
+                        <StructuredSolutionView question={currentQ} />
+                      </div>
+                    )}
+                  </motion.div>
+                ) : (
+                  <div className="space-y-2.5">
+                    <div className="p-2.5 sm:p-3 bg-slate-50 border border-slate-200 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+                      <div className="flex items-center gap-1.5 text-amber-800 font-bold">
+                        <span>👉</span>
+                        <span>Chọn một đáp án A, B, C hoặc D ở trên. Nếu gặp khó khăn, em bấm nút GỢI Ý bên cạnh nhé!</span>
+                      </div>
+
                       <button
-                        onClick={handleNext}
-                        className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white px-3.5 py-1.5 rounded-xl font-black text-xs flex items-center gap-1.5 shadow-sm shadow-amber-500/25 transition-all hover:scale-[1.02] active:scale-95 cursor-pointer shrink-0"
+                        type="button"
+                        onClick={revealedHintCount < hintLevels.length ? handleNextHint : () => setRevealedHintCount(0)}
+                        className={`px-3 py-1.5 rounded-xl font-black text-xs flex items-center gap-1.5 transition-all shrink-0 cursor-pointer active:scale-95 ${
+                          revealedHintCount >= hintLevels.length
+                            ? 'bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300'
+                            : 'bg-amber-500 hover:bg-amber-600 text-white shadow-sm'
+                        }`}
                       >
-                        <span>{currentQuestionIndex < totalQuestions - 1 ? 'Câu tiếp theo' : 'Xem kết quả'}</span>
-                        <ArrowRight size={14} />
+                        <Lightbulb size={14} />
+                        <span>
+                          {revealedHintCount === 0
+                            ? 'GỢI Ý'
+                            : revealedHintCount < hintLevels.length
+                              ? `GỢI Ý TIẾP (${revealedHintCount}/${hintLevels.length})`
+                              : 'THU GỌN GỢI Ý'}
+                        </span>
                       </button>
                     </div>
 
-                    <div className="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed bg-white/95 p-2.5 sm:p-3 rounded-lg border border-amber-200/70">
-                      <div className="font-black text-amber-800 mb-1.5 flex items-center gap-1.5">
-                        <BookOpen size={15} className="text-amber-600 shrink-0" />
-                        <span>Phân tích & Lời giải chi tiết</span>
-                      </div>
-                      {currentQ.steps && currentQ.steps.length > 0 ? (
-                        <ol className="space-y-1.5 text-slate-700">
-                          {currentQ.steps.map((step, stepIdx) => (
-                            <li key={stepIdx} className="flex items-start gap-2">
-                              <span className="w-5 h-5 rounded-md bg-amber-100 text-amber-900 font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">
-                                {stepIdx + 1}
-                              </span>
-                              <span>{renderTextWithSup(step)}</span>
-                            </li>
-                          ))}
-                        </ol>
-                      ) : (
-                        <p>{renderTextWithSup(currentQ.solution)}</p>
+                    {/* KHUNG HIỂN THỊ GỢI Ý TỪNG CẤP ĐỘ Ở BÊN DƯỚI */}
+                    <AnimatePresence>
+                      {revealedHintCount > 0 && (
+                        <motion.div
+                          initial={{ opacity: 0, y: -4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          className="bg-amber-50/90 border-2 border-amber-300 rounded-xl p-2.5 sm:p-3 space-y-2 shadow-sm"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-1.5 text-xs font-black text-amber-900 uppercase">
+                              <Lightbulb size={15} className="text-amber-600 shrink-0" />
+                              <span>Gợi ý định hướng từng bước ({revealedHintCount}/{hintLevels.length})</span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setRevealedHintCount(0)}
+                              className="text-[11px] font-extrabold text-amber-800 hover:text-amber-950 underline cursor-pointer"
+                            >
+                              Thu gọn
+                            </button>
+                          </div>
+
+                          <div className="space-y-1.5">
+                            {hintLevels.slice(0, revealedHintCount).map((hintText, hIdx) => (
+                              <div
+                                key={hIdx}
+                                className="bg-white/95 border border-amber-200 rounded-lg px-2.5 py-2 text-xs sm:text-sm text-slate-700 font-medium leading-relaxed flex items-start gap-2"
+                              >
+                                <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-black text-[10px] shrink-0 mt-0.5">
+                                  Gợi ý {hIdx + 1}
+                                </span>
+                                <span className="flex-1">{renderTextWithSup(hintText)}</span>
+                              </div>
+                            ))}
+                          </div>
+
+                          <p className="text-[11px] font-bold text-amber-800 italic">
+                            Em hãy tự nháp, thực hiện phép tính và thử hoàn thành bài toán nhé!
+                          </p>
+                        </motion.div>
                       )}
-                    </div>
-                  </motion.div>
-                ) : (
-                  <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between text-xs text-slate-500 font-semibold">
-                    <div className="flex items-center gap-1.5 text-amber-700 font-bold">
-                      <span>👉</span>
-                      <span>Hãy chọn một đáp án A, B, C hoặc D ở trên để chấm điểm và xem Phân tích & Lời giải chi tiết.</span>
-                    </div>
+                    </AnimatePresence>
                   </div>
                 )}
 
@@ -604,7 +720,7 @@ export const ConquerPanel: React.FC = () => {
                   className="flex-1 bg-sky-600 hover:bg-sky-700 text-white py-2.5 px-4 rounded-xl font-black text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-98 cursor-pointer"
                 >
                   <BookOpen size={15} />
-                  <span>{showSummarySolutions ? 'Ẩn lời giải' : 'Xem lời giải'}</span>
+                  <span>{showSummarySolutions ? 'ẨN LỜI GIẢI' : 'XEM LỜI GIẢI'}</span>
                 </button>
                 <button
                   onClick={() => setSelectedSetId(null)}
@@ -617,16 +733,15 @@ export const ConquerPanel: React.FC = () => {
             </motion.div>
 
             {showSummarySolutions && (
-              <div className="max-w-4xl w-full text-left bg-slate-50 border border-slate-200 rounded-3xl p-4 sm:p-6 space-y-3.5">
+              <div className="max-w-4xl w-full text-left bg-slate-50 border border-slate-200 rounded-3xl p-4 sm:p-6 space-y-4">
                 <h3 className="text-base sm:text-lg font-black text-slate-900">
                   Lời giải chi tiết · {activeSet.title}
                 </h3>
                 {activeSet.questions.map((q, idx) => {
                   const chosenIdx = userAnswers[idx];
                   const isCorrect = chosenIdx === q.correctIndex;
-                  const labels = ['A', 'B', 'C', 'D'];
                   return (
-                    <div key={q.id} className="bg-white border border-slate-200 rounded-2xl p-4 space-y-2">
+                    <div key={q.id} className="bg-white border-2 border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-black">
                         <span className="text-amber-800">
                           Câu {idx + 1}/{totalQuestions}
@@ -637,22 +752,11 @@ export const ConquerPanel: React.FC = () => {
                             ? 'Chưa chọn'
                             : isCorrect
                               ? 'Đúng (+10 điểm)'
-                              : `Chọn sai (${labels[chosenIdx]})`}
+                              : `Chọn sai (${SOLUTION_LABELS[chosenIdx]})`}
                         </span>
                       </div>
                       <p className="text-sm font-bold text-slate-900">{renderTextWithSup(q.question)}</p>
-                      <p className="text-xs sm:text-sm font-bold text-emerald-700">
-                        Đáp án đúng: {labels[q.correctIndex]}. {renderTextWithSup(q.options[q.correctIndex])}
-                      </p>
-                      {q.steps && q.steps.length > 0 ? (
-                        <ol className="text-xs sm:text-sm text-slate-700 space-y-1 list-decimal pl-5">
-                          {q.steps.map((step, sIdx) => (
-                            <li key={sIdx}>{renderTextWithSup(step)}</li>
-                          ))}
-                        </ol>
-                      ) : (
-                        <p className="text-xs sm:text-sm text-slate-700">{renderTextWithSup(q.solution)}</p>
-                      )}
+                      <StructuredSolutionView question={q} />
                     </div>
                   );
                 })}

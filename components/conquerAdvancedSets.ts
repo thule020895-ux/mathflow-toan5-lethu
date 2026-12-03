@@ -11,8 +11,12 @@ export interface AdvancedQuestion {
   options: string[];
   correctIndex: number;
   hint: string;
+  hints?: string[];
   solution: string;
+  methodWhy?: string;
   steps?: string[];
+  finalAnswer?: string;
+  rememberTip?: string;
   svgType: ConquerSvgType;
   svgData?: ConquerSvgData;
 }
