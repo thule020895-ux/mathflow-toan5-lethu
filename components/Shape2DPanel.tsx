@@ -60,32 +60,38 @@ const getShapeConfig = (shape: ShapeType, mode: number, p: Shape2DParams) => {
   if (shape === 'triangle') {
     const baseVal = Math.max(1, p.base);
     const heightVal = Math.max(1, p.height);
-    const nominalScale = 15.5;
-    const scale = Math.min(nominalScale, 280 / baseVal, 195 / heightVal);
+    const isObtuse = mode === 2;
+    const maxBw = isObtuse ? 176 : 225;
+    const maxHp = 175;
+    const nominalScale = isObtuse ? 14 : 15;
+    const scale = Math.min(nominalScale, maxBw / baseVal, maxHp / heightVal);
     let bw = Math.round(baseVal * scale);
     let hp = Math.round(heightVal * scale);
 
-    if (bw < 56) {
-      bw = 56;
+    if (bw < 52) {
+      bw = 52;
       if (baseVal < heightVal) {
-        hp = Math.min(195, Math.max(48, Math.round(56 * (heightVal / baseVal))));
+        hp = Math.min(maxHp, Math.max(46, Math.round(52 * (heightVal / baseVal))));
       }
     }
-    if (hp < 48) {
-      hp = 48;
+    if (hp < 46) {
+      hp = 46;
       if (heightVal < baseVal) {
-        bw = Math.min(280, Math.max(56, Math.round(48 * (baseVal / heightVal))));
+        bw = Math.min(maxBw, Math.max(52, Math.round(46 * (baseVal / heightVal))));
       }
     }
 
-    const oy = Math.max(305, Math.min(348, Math.round(235 + hp / 2)));
+    const oy = Math.max(292, Math.min(332, Math.round(224 + hp / 2)));
 
     if (mode === 1) {
-      // 1. Tam giác nhọn
-      const ox = Math.round(380 - bw / 2);
-      const ax = Math.max(18, Math.min(bw - 18, Math.round(bw * 0.65)));
+      // 1. Tam giác nhọn: 2 tam giác bằng nhau cạnh nhau; Tam giác 2 tách dọc đường cao thành 2 mảnh
+      const gap = 56;
+      const ox = Math.round((760 - (2 * bw + gap)) / 2);
+      const ox2 = ox + bw + gap;
+      const ax = Math.max(18, Math.min(bw - 18, Math.round(bw * 0.62)));
       return {
         originX: ox,
+        originX2: ox2,
         originY: oy,
         baseWidth: bw,
         heightPx: hp,
@@ -93,15 +99,17 @@ const getShapeConfig = (shape: ShapeType, mode: number, p: Shape2DParams) => {
         apexY: -hp,
         overhang: 0,
         points: `0,0 ${bw},0 ${ax},${-hp}`,
-        leftPiecePoints: `0,0 ${ax},${-hp} 0,${-hp}`,
-        rightPiecePoints: `${bw},0 ${bw},${-hp} ${ax},${-hp}`,
-        leftInitOffset: { x: Math.max(-(ox - 28), -(ax + 26)), y: 0 },
-        rightInitOffset: { x: Math.min(732 - ox - bw, bw - ax + 26), y: 0 },
+        leftPiecePoints: `0,0 ${ax},0 ${ax},${-hp}`,
+        rightPiecePoints: `${ax},0 ${bw},0 ${ax},${-hp}`,
+        leftPieceCenter: { x: ax / 2, y: -hp / 2 },
+        rightPieceCenter: { x: (ax + bw) / 2, y: -hp / 2 },
+        leftInitOffset: { x: ox2 - ox - 10, y: 0 },
+        rightInitOffset: { x: ox2 - ox + 10, y: 0 },
         needsTwoPieces: true,
         targetDX: 0,
         targetDY: 0,
         separatedPos1: { x: ox, y: oy },
-        separatedPos2: { x: ox, y: oy },
+        separatedPos2: { x: ox2, y: oy },
         snappedPos1: { x: ox, y: oy },
         snappedPos2: { x: ox, y: oy },
         altitudeX: ax,
@@ -111,11 +119,16 @@ const getShapeConfig = (shape: ShapeType, mode: number, p: Shape2DParams) => {
     }
     if (mode === 2) {
       // 2. Tam giác tù (chiều cao rơi ra ngoài cạnh đáy)
-      const overhang = Math.max(26, Math.round(bw * 0.3));
-      const ox = Math.round(380 - (bw - overhang) / 2);
+      const overhang = Math.max(24, Math.round(bw * 0.28));
+      const gap = 44;
+      const totalSpan = overhang + bw + gap + overhang + bw;
+      const leftEdge = Math.round((760 - totalSpan) / 2);
+      const ox = leftEdge + overhang;
+      const ox2 = ox + bw + gap + overhang;
       const ax = -overhang;
       return {
         originX: ox,
+        originX2: ox2,
         originY: oy,
         baseWidth: bw,
         heightPx: hp,
@@ -124,14 +137,16 @@ const getShapeConfig = (shape: ShapeType, mode: number, p: Shape2DParams) => {
         overhang,
         points: `0,0 ${bw},0 ${ax},${-hp}`,
         leftPiecePoints: "",
-        rightPiecePoints: `${bw},0 ${bw + ax},${-hp} ${ax},${-hp}`,
+        rightPiecePoints: `0,0 ${bw},0 ${ax},${-hp}`,
+        leftPieceCenter: { x: 0, y: -hp / 2 },
+        rightPieceCenter: { x: (bw - overhang) / 2, y: -hp / 2 },
         leftInitOffset: { x: 0, y: 0 },
-        rightInitOffset: { x: Math.min(732 - ox - bw, Math.round(bw * 0.52 + 24)), y: -16 },
+        rightInitOffset: { x: ox2 - ox, y: 0 },
         needsTwoPieces: false,
         targetDX: 0,
         targetDY: 0,
         separatedPos1: { x: ox, y: oy },
-        separatedPos2: { x: ox, y: oy },
+        separatedPos2: { x: ox2, y: oy },
         snappedPos1: { x: ox, y: oy },
         snappedPos2: { x: ox, y: oy },
         altitudeX: ax,
@@ -141,9 +156,12 @@ const getShapeConfig = (shape: ShapeType, mode: number, p: Shape2DParams) => {
     }
     if (mode === 3) {
       // 3. Tam giác vuông
-      const ox = Math.round(380 - bw / 2);
+      const gap = 56;
+      const ox = Math.round((760 - (2 * bw + gap)) / 2);
+      const ox2 = ox + bw + gap;
       return {
         originX: ox,
+        originX2: ox2,
         originY: oy,
         baseWidth: bw,
         heightPx: hp,
@@ -152,14 +170,16 @@ const getShapeConfig = (shape: ShapeType, mode: number, p: Shape2DParams) => {
         overhang: 0,
         points: `0,0 ${bw},0 0,${-hp}`,
         leftPiecePoints: "",
-        rightPiecePoints: `${bw},0 ${bw},${-hp} 0,${-hp}`,
+        rightPiecePoints: `0,0 ${bw},0 0,${-hp}`,
+        leftPieceCenter: { x: 0, y: -hp / 2 },
+        rightPieceCenter: { x: bw / 2, y: -hp / 2 },
         leftInitOffset: { x: 0, y: 0 },
-        rightInitOffset: { x: Math.min(732 - ox - bw, Math.round(bw * 0.6 + 24)), y: -14 },
+        rightInitOffset: { x: ox2 - ox, y: 0 },
         needsTwoPieces: false,
         targetDX: 0,
         targetDY: 0,
         separatedPos1: { x: ox, y: oy },
-        separatedPos2: { x: ox, y: oy },
+        separatedPos2: { x: ox2, y: oy },
         snappedPos1: { x: ox, y: oy },
         snappedPos2: { x: ox, y: oy },
         altitudeX: 0,
@@ -168,10 +188,13 @@ const getShapeConfig = (shape: ShapeType, mode: number, p: Shape2DParams) => {
       };
     }
     // 4. Tam giác đều (hoặc cân đỉnh chính giữa theo chiều cao h & đáy a)
-    const ox = Math.round(380 - bw / 2);
+    const gap = 56;
+    const ox = Math.round((760 - (2 * bw + gap)) / 2);
+    const ox2 = ox + bw + gap;
     const ax = Math.round(bw / 2);
     return {
       originX: ox,
+      originX2: ox2,
       originY: oy,
       baseWidth: bw,
       heightPx: hp,
@@ -179,15 +202,17 @@ const getShapeConfig = (shape: ShapeType, mode: number, p: Shape2DParams) => {
       apexY: -hp,
       overhang: 0,
       points: `0,0 ${bw},0 ${ax},${-hp}`,
-      leftPiecePoints: `0,0 ${ax},${-hp} 0,${-hp}`,
-      rightPiecePoints: `${bw},0 ${bw},${-hp} ${ax},${-hp}`,
-      leftInitOffset: { x: Math.max(-(ox - 28), -(ax + 26)), y: 0 },
-      rightInitOffset: { x: Math.min(732 - ox - bw, bw - ax + 26), y: 0 },
+      leftPiecePoints: `0,0 ${ax},0 ${ax},${-hp}`,
+      rightPiecePoints: `${ax},0 ${bw},0 ${ax},${-hp}`,
+      leftPieceCenter: { x: ax / 2, y: -hp / 2 },
+      rightPieceCenter: { x: (ax + bw) / 2, y: -hp / 2 },
+      leftInitOffset: { x: ox2 - ox - 10, y: 0 },
+      rightInitOffset: { x: ox2 - ox + 10, y: 0 },
       needsTwoPieces: true,
       targetDX: 0,
       targetDY: 0,
       separatedPos1: { x: ox, y: oy },
-      separatedPos2: { x: ox, y: oy },
+      separatedPos2: { x: ox2, y: oy },
       snappedPos1: { x: ox, y: oy },
       snappedPos2: { x: ox, y: oy },
       altitudeX: ax,
@@ -339,24 +364,29 @@ const Shape2DPanel: React.FC = () => {
   const [canvasZoom, setCanvasZoom] = useState<number>(1);
   const [isCanvasExpanded, setIsCanvasExpanded] = useState<boolean>(false);
 
-  // --- Trạng thái riêng cho Hình tam giác: Người dùng tự kẻ chiều cao + Kéo thả ghép thành Hình chữ nhật ---
-  const [isAltitudeDrawn, setIsAltitudeDrawn] = useState(false);
-  const [isDrawingAltitude, setIsDrawingAltitude] = useState(false);
-  const [isClickDrawMode, setIsClickDrawMode] = useState(false);
+  // --- Trạng thái riêng cho Hình tam giác: 2 tam giác bằng nhau -> Kẻ đường cao cả 2 -> Tách Tam giác 2 & Kéo/Xoay/Ghép thành Hình chữ nhật ---
+  const [isAlt1Drawn, setIsAlt1Drawn] = useState(false);
+  const [isAlt2Drawn, setIsAlt2Drawn] = useState(false);
+  const [activeTriAlt, setActiveTriAlt] = useState<1 | 2 | null>(null);
+  const [triClickAlt, setTriClickAlt] = useState<1 | 2 | null>(null);
   const [drawPt, setDrawPt] = useState<{ x: number; y: number } | null>(null);
   const [drawHint, setDrawHint] = useState<string | null>(null);
   const drawStartRef = useRef<{ x: number; y: number } | null>(null);
 
-  // Trạng thái các mảnh ghép tam giác thành hình chữ nhật
-  const [leftPieceOffset, setLeftPieceOffset] = useState({ x: -165, y: 0 });
-  const [rightPieceOffset, setRightPieceOffset] = useState({ x: 115, y: 0 });
+  // Trạng thái các mảnh ghép của Tam giác 2 (vị trí tương đối so với Tam giác 1, góc xoay 0..360 độ)
+  const [leftPieceOffset, setLeftPieceOffset] = useState({ x: 226, y: 0 });
+  const [rightPieceOffset, setRightPieceOffset] = useState({ x: 246, y: 0 });
+  const [leftPieceAngle, setLeftPieceAngle] = useState(0);
+  const [rightPieceAngle, setRightPieceAngle] = useState(0);
   const [leftPieceSnapped, setLeftPieceSnapped] = useState(false);
   const [rightPieceSnapped, setRightPieceSnapped] = useState(false);
   // Bước 3 cho Tam giác tù: kéo phần nhô bên trái sang phải thành hình chữ nhật
   const [obtuseShiftOffset, setObtuseShiftOffset] = useState({ x: 0, y: 0 });
   const [obtuseShifted, setObtuseShifted] = useState(false);
   const [activeTriPiece, setActiveTriPiece] = useState<'left' | 'right' | 'obtuseShift' | null>(null);
+  const [activeTriRotate, setActiveTriRotate] = useState<'left' | 'right' | null>(null);
   const triDragOffset = useRef({ x: 0, y: 0 });
+  const triRotateStartRef = useRef<{ startAngle: number; startPointerDeg: number; moved: boolean } | null>(null);
 
   // --- Trạng thái riêng cho Hình thang: Tự kẻ chiều cao + Chia thành Hình chữ nhật & Tam giác vuông ---
   const [trapLeftAltDrawn, setTrapLeftAltDrawn] = useState(false);
@@ -423,18 +453,22 @@ const Shape2DPanel: React.FC = () => {
     const cfg = getShapeConfig(selectedShape, demoMode, params);
 
     // Reset trạng thái khám phá Hình tam giác
-    setIsAltitudeDrawn(false);
-    setIsDrawingAltitude(false);
-    setIsClickDrawMode(false);
+    setIsAlt1Drawn(false);
+    setIsAlt2Drawn(false);
+    setActiveTriAlt(null);
+    setTriClickAlt(null);
     setDrawPt(null);
     setDrawHint(null);
-    setLeftPieceOffset(cfg.leftInitOffset || { x: -165, y: 0 });
-    setRightPieceOffset(cfg.rightInitOffset || { x: 115, y: 0 });
+    setLeftPieceOffset(cfg.leftInitOffset || { x: 226, y: 0 });
+    setRightPieceOffset(cfg.rightInitOffset || { x: 246, y: 0 });
+    setLeftPieceAngle(0);
+    setRightPieceAngle(0);
     setLeftPieceSnapped(false);
     setRightPieceSnapped(false);
     setObtuseShiftOffset({ x: 0, y: 0 });
     setObtuseShifted(false);
     setActiveTriPiece(null);
+    setActiveTriRotate(null);
 
     // Reset trạng thái khám phá Hình thang
     setTrapLeftAltDrawn(selectedShape === 'trapezoid' && demoMode === 2);
@@ -463,9 +497,9 @@ const Shape2DPanel: React.FC = () => {
   useEffect(() => {
     const cfg = getShapeConfig(selectedShape, demoMode, params);
     if (selectedShape === 'triangle') {
-      if (!leftPieceSnapped) setLeftPieceOffset(cfg.leftInitOffset || { x: -165, y: 0 });
-      if (!rightPieceSnapped) setRightPieceOffset(cfg.rightInitOffset || { x: 115, y: 0 });
-      if (obtuseShifted) setObtuseShiftOffset({ x: cfg.baseWidth ?? 190, y: 0 });
+      if (!leftPieceSnapped) setLeftPieceOffset(cfg.leftInitOffset || { x: 226, y: 0 });
+      if (!rightPieceSnapped) setRightPieceOffset(cfg.rightInitOffset || { x: 246, y: 0 });
+      if (obtuseShifted) setObtuseShiftOffset({ x: cfg.baseWidth ?? 180, y: 0 });
     } else if (selectedShape === 'trapezoid') {
       if (trapRectSnapped && cfg.targetRectOffset) setTrapRectOffset(cfg.targetRectOffset);
       if (trapTriLeftSnapped && cfg.targetTriLeftOffset) setTrapTriLeftOffset(cfg.targetTriLeftOffset);
@@ -533,9 +567,11 @@ const Shape2DPanel: React.FC = () => {
     return pt.matrixTransform(ctm.inverse());
   };
 
+  const isBothAltsDrawn = isAlt1Drawn && isAlt2Drawn;
+
   const isTriangleRectComplete =
     selectedShape === 'triangle' &&
-    isAltitudeDrawn &&
+    isBothAltsDrawn &&
     (demoMode === 1 || demoMode === 4
       ? leftPieceSnapped && rightPieceSnapped
       : demoMode === 3
@@ -552,26 +588,36 @@ const Shape2DPanel: React.FC = () => {
     trapTriRightSnapped &&
     (demoMode === 1 ? trapTriLeftSnapped : true);
 
-  // Xử lý kéo thả vẽ chiều cao và ghép mảnh cho Hình tam giác
-  const handleApexPointerDown = (e: React.MouseEvent | React.TouchEvent) => {
-    if (selectedShape !== 'triangle' || isAltitudeDrawn) return;
+  const isAngle180 = (deg: number) => {
+    const norm = ((deg % 360) + 360) % 360;
+    return Math.abs(norm - 180) <= 18;
+  };
+
+  // Xử lý kéo thả vẽ chiều cao cho từng tam giác (1 hoặc 2)
+  const handleApexPointerDown = (triIndex: 1 | 2, e: React.MouseEvent | React.TouchEvent) => {
+    if (selectedShape !== 'triangle') return;
+    if (triIndex === 1 && isAlt1Drawn) return;
+    if (triIndex === 2 && isAlt2Drawn) return;
     e.stopPropagation();
     const pt = getSVGPoint(e);
     if (!pt) return;
     const cfg = getShapeConfig('triangle', demoMode, params);
-    const apexSvgX = (cfg.originX ?? 280) + (cfg.apexX ?? 130);
-    const apexSvgY = (cfg.originY ?? 325) + (cfg.apexY ?? -160);
+    const originX = triIndex === 1 ? (cfg.originX ?? 172) : (cfg.originX2 ?? 408);
+    const apexSvgX = originX + (cfg.apexX ?? 110);
+    const apexSvgY = (cfg.originY ?? 300) + (cfg.apexY ?? -120);
     drawStartRef.current = { x: pt.x, y: pt.y };
-    setIsDrawingAltitude(true);
+    setActiveTriAlt(triIndex);
+    setTriClickAlt(null);
     setDrawPt({ x: apexSvgX, y: apexSvgY });
     setDrawHint(null);
   };
 
+  // Xử lý kéo di chuyển các mảnh ghép của Tam giác 2
   const handleTriPiecePointerDown = (
     piece: 'left' | 'right' | 'obtuseShift',
     e: React.MouseEvent | React.TouchEvent
   ) => {
-    if (selectedShape !== 'triangle' || !isAltitudeDrawn) return;
+    if (selectedShape !== 'triangle' || !isBothAltsDrawn) return;
     if (piece === 'left' && leftPieceSnapped) return;
     if (piece === 'right' && rightPieceSnapped) return;
     if (piece === 'obtuseShift' && (!rightPieceSnapped || obtuseShifted)) return;
@@ -587,10 +633,69 @@ const Shape2DPanel: React.FC = () => {
           : obtuseShiftOffset;
 
     setActiveTriPiece(piece);
+    setDrawHint(null);
     triDragOffset.current = {
       x: pt.x - currentOffset.x,
       y: pt.y - currentOffset.y
     };
+  };
+
+  // Xử lý kéo tay cầm xoay (hoặc chạm nhanh để xoay +90°) cho mảnh ghép Tam giác 2
+  const handleTriRotatePointerDown = (
+    piece: 'left' | 'right',
+    e: React.MouseEvent | React.TouchEvent
+  ) => {
+    if (selectedShape !== 'triangle' || !isBothAltsDrawn) return;
+    if (piece === 'left' && leftPieceSnapped) return;
+    if (piece === 'right' && rightPieceSnapped) return;
+    e.stopPropagation();
+    const pt = getSVGPoint(e);
+    if (!pt) return;
+    const cfg = getShapeConfig('triangle', demoMode, params);
+    const ox1 = cfg.originX ?? 172;
+    const oy = cfg.originY ?? 300;
+    const pieceOffset = piece === 'left' ? leftPieceOffset : rightPieceOffset;
+    const pieceCenter = piece === 'left'
+      ? (cfg.leftPieceCenter ?? { x: 50, y: -60 })
+      : (cfg.rightPieceCenter ?? { x: 130, y: -60 });
+    const centerSvgX = ox1 + pieceOffset.x + pieceCenter.x;
+    const centerSvgY = oy + pieceOffset.y + pieceCenter.y;
+    const startPointerDeg = Math.atan2(pt.y - centerSvgY, pt.x - centerSvgX) * (180 / Math.PI);
+    const currentAngle = piece === 'left' ? leftPieceAngle : rightPieceAngle;
+    triRotateStartRef.current = {
+      startAngle: currentAngle,
+      startPointerDeg,
+      moved: false
+    };
+    setActiveTriRotate(piece);
+    setDrawHint(null);
+  };
+
+  // Xoay nhanh +90° khi bấm nút ↻ trên mảnh ghép
+  const handleQuickRotateTriPiece = (piece: 'left' | 'right', e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (selectedShape !== 'triangle' || !isBothAltsDrawn) return;
+    if (piece === 'left' && leftPieceSnapped) return;
+    if (piece === 'right' && rightPieceSnapped) return;
+    const currentAngle = piece === 'left' ? leftPieceAngle : rightPieceAngle;
+    const nextAngle = (Math.round(currentAngle / 90) * 90 + 90) % 360;
+    if (piece === 'left') {
+      setLeftPieceAngle(nextAngle);
+      if (isAngle180(nextAngle) && Math.hypot(leftPieceOffset.x, leftPieceOffset.y) < 58) {
+        setLeftPieceOffset({ x: 0, y: 0 });
+        setLeftPieceAngle(180);
+        setLeftPieceSnapped(true);
+        setDrawHint(null);
+      }
+    } else {
+      setRightPieceAngle(nextAngle);
+      if (isAngle180(nextAngle) && Math.hypot(rightPieceOffset.x, rightPieceOffset.y) < 58) {
+        setRightPieceOffset({ x: 0, y: 0 });
+        setRightPieceAngle(180);
+        setRightPieceSnapped(true);
+        setDrawHint(null);
+      }
+    }
   };
 
   // Xử lý kéo thả vẽ chiều cao & tách mảnh cho Hình thang
@@ -644,21 +749,23 @@ const Shape2DPanel: React.FC = () => {
   };
 
   const handleCanvasClick = (e: React.MouseEvent) => {
-    // Click-to-drop chân đường cao Hình tam giác
-    if (selectedShape === 'triangle' && !isAltitudeDrawn && isClickDrawMode) {
+    // Click-to-drop chân đường cao Hình tam giác (cho Tam giác 1 hoặc Tam giác 2)
+    if (selectedShape === 'triangle' && triClickAlt && !isBothAltsDrawn) {
       const pt = getSVGPoint(e);
       if (!pt) return;
       const cfg = getShapeConfig('triangle', demoMode, params);
-      const footSvgX = (cfg.originX ?? 280) + cfg.altitudeX;
-      const footSvgY = cfg.originY ?? 325;
+      const originX = triClickAlt === 1 ? (cfg.originX ?? 172) : (cfg.originX2 ?? 408);
+      const footSvgX = originX + cfg.altitudeX;
+      const footSvgY = cfg.originY ?? 300;
       if (Math.abs(pt.x - footSvgX) <= 36 && Math.abs(pt.y - footSvgY) <= 45) {
-        setIsAltitudeDrawn(true);
-        setIsDrawingAltitude(false);
-        setIsClickDrawMode(false);
+        if (triClickAlt === 1) setIsAlt1Drawn(true);
+        else setIsAlt2Drawn(true);
+        setActiveTriAlt(null);
+        setTriClickAlt(null);
         setDrawPt(null);
         setDrawHint(null);
       } else {
-        setDrawHint('Hãy bấm vào vị trí vuông góc (90°) trên đường đáy để hạ đường cao!');
+        setDrawHint(`Hãy bấm vào vị trí vuông góc (90°) trên cạnh đáy của Tam giác ${triClickAlt} để hạ đường cao!`);
       }
       return;
     }
@@ -688,24 +795,59 @@ const Shape2DPanel: React.FC = () => {
 
   const handleMouseMove = (e: React.MouseEvent | React.TouchEvent) => {
     // 1. Kéo kẻ đường cao hình tam giác
-    if (selectedShape === 'triangle' && (isDrawingAltitude || isClickDrawMode) && !isAltitudeDrawn) {
+    if (selectedShape === 'triangle' && (activeTriAlt || triClickAlt) && !isBothAltsDrawn) {
       const pt = getSVGPoint(e);
       if (pt) {
         setDrawPt({
-          x: Math.max(40, Math.min(pt.x, 720)),
-          y: Math.max(60, Math.min(pt.y, 410))
+          x: Math.max(30, Math.min(pt.x, 730)),
+          y: Math.max(55, Math.min(pt.y, 415))
         });
       }
       return;
     }
 
-    // 2. Kéo ghép mảnh hình tam giác thành hình chữ nhật
+    // 2a. Xoay mảnh ghép hình tam giác bằng tay cầm xoay
+    if (selectedShape === 'triangle' && activeTriRotate && triRotateStartRef.current) {
+      const pt = getSVGPoint(e);
+      if (!pt) return;
+      const cfg = getShapeConfig('triangle', demoMode, params);
+      const ox1 = cfg.originX ?? 172;
+      const oy = cfg.originY ?? 300;
+      const pieceOffset = activeTriRotate === 'left' ? leftPieceOffset : rightPieceOffset;
+      const pieceCenter = activeTriRotate === 'left'
+        ? (cfg.leftPieceCenter ?? { x: 50, y: -60 })
+        : (cfg.rightPieceCenter ?? { x: 130, y: -60 });
+      const centerSvgX = ox1 + pieceOffset.x + pieceCenter.x;
+      const centerSvgY = oy + pieceOffset.y + pieceCenter.y;
+      const curPointerDeg = Math.atan2(pt.y - centerSvgY, pt.x - centerSvgX) * (180 / Math.PI);
+
+      let delta = curPointerDeg - triRotateStartRef.current.startPointerDeg;
+      while (delta > 180) delta -= 360;
+      while (delta < -180) delta += 360;
+
+      if (Math.abs(delta) > 4) {
+        triRotateStartRef.current.moved = true;
+      }
+
+      let nextAngle = ((triRotateStartRef.current.startAngle + delta) % 360 + 360) % 360;
+      if (Math.abs(nextAngle - 180) <= 14) nextAngle = 180;
+      else if (Math.abs(nextAngle - 90) <= 8) nextAngle = 90;
+      else if (Math.abs(nextAngle - 270) <= 8) nextAngle = 270;
+      else if (nextAngle <= 8 || nextAngle >= 352) nextAngle = 0;
+
+      const roundedAngle = Math.round(nextAngle);
+      if (activeTriRotate === 'left') setLeftPieceAngle(roundedAngle);
+      else setRightPieceAngle(roundedAngle);
+      return;
+    }
+
+    // 2b. Kéo di chuyển mảnh ghép hình tam giác thành hình chữ nhật
     if (selectedShape === 'triangle' && activeTriPiece) {
       const pt = getSVGPoint(e);
       if (!pt) return;
       const newOffset = {
-        x: Math.max(-350, Math.min(pt.x - triDragOffset.current.x, 350)),
-        y: Math.max(-140, Math.min(pt.y - triDragOffset.current.y, 110))
+        x: Math.max(-220, Math.min(pt.x - triDragOffset.current.x, 420)),
+        y: Math.max(-160, Math.min(pt.y - triDragOffset.current.y, 110))
       };
       if (activeTriPiece === 'left') setLeftPieceOffset(newOffset);
       else if (activeTriPiece === 'right') setRightPieceOffset(newOffset);
@@ -741,10 +883,11 @@ const Shape2DPanel: React.FC = () => {
 
   const handleMouseUp = () => {
     // 1. Hoàn tất thao tác kẻ đường cao hình tam giác
-    if (selectedShape === 'triangle' && isDrawingAltitude && !isAltitudeDrawn) {
+    if (selectedShape === 'triangle' && activeTriAlt && !isBothAltsDrawn) {
       const cfg = getShapeConfig('triangle', demoMode, params);
-      const footSvgX = (cfg.originX ?? 280) + cfg.altitudeX;
-      const footSvgY = cfg.originY ?? 325;
+      const originX = activeTriAlt === 1 ? (cfg.originX ?? 172) : (cfg.originX2 ?? 408);
+      const footSvgX = originX + cfg.altitudeX;
+      const footSvgY = cfg.originY ?? 300;
 
       const movedDist =
         drawStartRef.current && drawPt
@@ -752,45 +895,89 @@ const Shape2DPanel: React.FC = () => {
           : 0;
 
       if (movedDist < 10) {
-        setIsDrawingAltitude(false);
-        setIsClickDrawMode(true);
-        setDrawHint('Đã chọn đỉnh! Bây giờ hãy bấm vào vị trí vuông góc trên đường cạnh đáy.');
+        setTriClickAlt(activeTriAlt);
+        setActiveTriAlt(null);
+        setDrawHint(`Đã chọn đỉnh Tam giác ${activeTriAlt}! Hãy bấm vào vị trí vuông góc (90°) trên cạnh đáy.`);
         return;
       }
 
       if (drawPt && Math.abs(drawPt.x - footSvgX) <= 34 && Math.abs(drawPt.y - footSvgY) <= 45) {
-        setIsAltitudeDrawn(true);
-        setIsDrawingAltitude(false);
-        setIsClickDrawMode(false);
+        if (activeTriAlt === 1) setIsAlt1Drawn(true);
+        else setIsAlt2Drawn(true);
+        setActiveTriAlt(null);
+        setTriClickAlt(null);
         setDrawPt(null);
         setDrawHint(null);
       } else {
-        setIsDrawingAltitude(false);
-        setIsClickDrawMode(false);
+        setActiveTriAlt(null);
+        setTriClickAlt(null);
         setDrawPt(null);
-        setDrawHint('Hãy kéo thẳng đứng từ đỉnh xuống vuông góc với đường đáy (90°) nhé!');
+        setDrawHint('Hãy kéo thẳng đứng từ đỉnh xuống vuông góc với cạnh đáy (90°) nhé!');
       }
       return;
     }
 
-    // 2. Bắt dính nam châm mảnh ghép hình tam giác -> hình chữ nhật
+    // 2a. Hoàn tất xoay mảnh ghép hình tam giác
+    if (selectedShape === 'triangle' && activeTriRotate) {
+      let nextAngle = activeTriRotate === 'left' ? leftPieceAngle : rightPieceAngle;
+      if (triRotateStartRef.current && !triRotateStartRef.current.moved) {
+        nextAngle = (Math.round(nextAngle / 90) * 90 + 90) % 360;
+        if (activeTriRotate === 'left') setLeftPieceAngle(nextAngle);
+        else setRightPieceAngle(nextAngle);
+      }
+
+      if (activeTriRotate === 'left') {
+        if (isAngle180(nextAngle) && Math.hypot(leftPieceOffset.x, leftPieceOffset.y) < 58) {
+          setLeftPieceOffset({ x: 0, y: 0 });
+          setLeftPieceAngle(180);
+          setLeftPieceSnapped(true);
+          setDrawHint(null);
+        }
+      } else if (activeTriRotate === 'right') {
+        if (isAngle180(nextAngle) && Math.hypot(rightPieceOffset.x, rightPieceOffset.y) < 58) {
+          setRightPieceOffset({ x: 0, y: 0 });
+          setRightPieceAngle(180);
+          setRightPieceSnapped(true);
+          setDrawHint(null);
+        }
+      }
+
+      setActiveTriRotate(null);
+      triRotateStartRef.current = null;
+      return;
+    }
+
+    // 2b. Bắt dính nam châm mảnh ghép hình tam giác -> hình chữ nhật (yêu cầu đúng vị trí VÀ xoay 180°)
     if (selectedShape === 'triangle' && activeTriPiece) {
       const cfg = getShapeConfig('triangle', demoMode, params);
       if (activeTriPiece === 'left') {
-        if (Math.hypot(leftPieceOffset.x, leftPieceOffset.y) < 55) {
-          setLeftPieceOffset({ x: 0, y: 0 });
-          setLeftPieceSnapped(true);
+        if (Math.hypot(leftPieceOffset.x, leftPieceOffset.y) < 58) {
+          if (isAngle180(leftPieceAngle)) {
+            setLeftPieceOffset({ x: 0, y: 0 });
+            setLeftPieceAngle(180);
+            setLeftPieceSnapped(true);
+            setDrawHint(null);
+          } else {
+            setDrawHint('Mảnh trái cần xoay 180° (bấm nút ↻ Xoay hoặc kéo nút xoay) để úp ngược khớp vào Tam giác 1!');
+          }
         }
       } else if (activeTriPiece === 'right') {
-        if (Math.hypot(rightPieceOffset.x, rightPieceOffset.y) < 55) {
-          setRightPieceOffset({ x: 0, y: 0 });
-          setRightPieceSnapped(true);
+        if (Math.hypot(rightPieceOffset.x, rightPieceOffset.y) < 58) {
+          if (isAngle180(rightPieceAngle)) {
+            setRightPieceOffset({ x: 0, y: 0 });
+            setRightPieceAngle(180);
+            setRightPieceSnapped(true);
+            setDrawHint(null);
+          } else {
+            setDrawHint('Hãy xoay mảnh ghép 180° (bấm nút ↻ Xoay hoặc kéo nút xoay) rồi ghép vào Tam giác 1 nhé!');
+          }
         }
       } else if (activeTriPiece === 'obtuseShift') {
-        const targetShiftX = cfg.baseWidth ?? 190;
+        const targetShiftX = cfg.baseWidth ?? 180;
         if (Math.hypot(obtuseShiftOffset.x - targetShiftX, obtuseShiftOffset.y) < 60) {
           setObtuseShiftOffset({ x: targetShiftX, y: 0 });
           setObtuseShifted(true);
+          setDrawHint(null);
         }
       }
       setActiveTriPiece(null);
@@ -861,18 +1048,22 @@ const Shape2DPanel: React.FC = () => {
   const resetPuzzle = (overrideParams?: Shape2DParams) => {
     const cfg = getShapeConfig(selectedShape, demoMode, overrideParams ?? params);
 
-    setIsAltitudeDrawn(false);
-    setIsDrawingAltitude(false);
-    setIsClickDrawMode(false);
+    setIsAlt1Drawn(false);
+    setIsAlt2Drawn(false);
+    setActiveTriAlt(null);
+    setTriClickAlt(null);
     setDrawPt(null);
     setDrawHint(null);
-    setLeftPieceOffset(cfg.leftInitOffset || { x: -165, y: 0 });
-    setRightPieceOffset(cfg.rightInitOffset || { x: 115, y: 0 });
+    setLeftPieceOffset(cfg.leftInitOffset || { x: 226, y: 0 });
+    setRightPieceOffset(cfg.rightInitOffset || { x: 246, y: 0 });
+    setLeftPieceAngle(0);
+    setRightPieceAngle(0);
     setLeftPieceSnapped(false);
     setRightPieceSnapped(false);
     setObtuseShiftOffset({ x: 0, y: 0 });
     setObtuseShifted(false);
     setActiveTriPiece(null);
+    setActiveTriRotate(null);
 
     setTrapLeftAltDrawn(selectedShape === 'trapezoid' && demoMode === 2);
     setTrapRightAltDrawn(false);
@@ -893,28 +1084,35 @@ const Shape2DPanel: React.FC = () => {
   const toggleSnap = () => {
     const cfg = getShapeConfig(selectedShape, demoMode, params);
     if (selectedShape === 'triangle') {
-      if (!isAltitudeDrawn) {
-        setIsAltitudeDrawn(true);
-        setIsDrawingAltitude(false);
-        setIsClickDrawMode(false);
+      if (!isBothAltsDrawn) {
+        setIsAlt1Drawn(true);
+        setIsAlt2Drawn(true);
+        setActiveTriAlt(null);
+        setTriClickAlt(null);
         setDrawPt(null);
         setDrawHint(null);
         return;
       }
       if (isTriangleRectComplete) {
-        setLeftPieceOffset(cfg.leftInitOffset || { x: -165, y: 0 });
-        setRightPieceOffset(cfg.rightInitOffset || { x: 115, y: 0 });
+        setLeftPieceOffset(cfg.leftInitOffset || { x: 226, y: 0 });
+        setRightPieceOffset(cfg.rightInitOffset || { x: 246, y: 0 });
+        setLeftPieceAngle(0);
+        setRightPieceAngle(0);
         setLeftPieceSnapped(false);
         setRightPieceSnapped(false);
         setObtuseShiftOffset({ x: 0, y: 0 });
         setObtuseShifted(false);
+        setDrawHint(null);
       } else {
         setLeftPieceOffset({ x: 0, y: 0 });
         setRightPieceOffset({ x: 0, y: 0 });
+        setLeftPieceAngle(180);
+        setRightPieceAngle(180);
         setLeftPieceSnapped(true);
         setRightPieceSnapped(true);
-        setObtuseShiftOffset({ x: cfg.baseWidth ?? 190, y: 0 });
+        setObtuseShiftOffset({ x: cfg.baseWidth ?? 180, y: 0 });
         setObtuseShifted(true);
+        setDrawHint(null);
       }
       return;
     }
@@ -1395,14 +1593,14 @@ const Shape2DPanel: React.FC = () => {
               <button 
                 onClick={toggleSnap} 
                 className={`w-full py-3 px-4 rounded-xl flex items-center justify-center gap-2 font-bold text-sm shadow-xs transition-all active:scale-[0.98] ${
-                  !isAltitudeDrawn
+                  !isBothAltsDrawn
                     ? 'bg-rose-600 hover:bg-rose-700 text-white shadow-rose-600/20 shadow-md'
                     : isTriangleRectComplete
                       ? 'bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300'
                       : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/20 shadow-md'
                 }`}
               >
-                {!isAltitudeDrawn ? (
+                {!isBothAltsDrawn ? (
                   <>
                     <Ruler size={16} /> Kẻ đường cao mẫu
                   </>
@@ -1416,9 +1614,9 @@ const Shape2DPanel: React.FC = () => {
                   </>
                 )}
               </button>
-              {isAltitudeDrawn && (
+              {(isAlt1Drawn || isAlt2Drawn) && (
                 <button
-                  onClick={resetPuzzle}
+                  onClick={() => resetPuzzle()}
                   className="w-full py-2 px-3 rounded-xl flex items-center justify-center gap-2 font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all"
                 >
                   <RotateCcw size={14} /> Kẻ lại đường cao từ đầu
@@ -1506,22 +1704,31 @@ const Shape2DPanel: React.FC = () => {
             <div className="bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 border border-emerald-100 shadow-xs flex items-center gap-2 w-fit">
               <MousePointer2 size={13} className="text-emerald-600 shrink-0" />
               {selectedShape === 'triangle' ? (
-                !isAltitudeDrawn ? (
+                !isBothAltsDrawn ? (
                   <span className="text-rose-700 font-extrabold">
-                    {drawHint || 'Bước 1: Kéo từ đỉnh trên xuống vuông góc với cạnh đáy để tự kẻ chiều cao (h)!'}
+                    {drawHint ||
+                      (isAlt1Drawn || isAlt2Drawn
+                        ? `Tốt lắm! Hãy kẻ nốt đường cao (h) của ${isAlt1Drawn ? 'Tam giác 2' : 'Tam giác 1'} (Đã kẻ: 1/2)!`
+                        : 'Bước 1: Cho 2 tam giác bằng nhau. Kéo từ đỉnh xuống vuông góc đáy để kẻ đường cao (h) của cả 2 tam giác!')}
                   </span>
                 ) : isTriangleRectComplete ? (
                   <span className="text-emerald-700 font-extrabold flex items-center gap-1">
                     <CheckCircle2 size={13} className="text-emerald-600" />
-                    Đã ghép thành Hình chữ nhật (dài = a, rộng = h) ➜ S(tam giác) = (a × h) : 2
+                    Đã ghép 2 tam giác thành Hình chữ nhật (dài = a, rộng = h) ➜ S(tam giác) = (a × h) : 2
                   </span>
+                ) : drawHint ? (
+                  <span className="text-amber-800 font-extrabold">{drawHint}</span>
                 ) : demoMode === 2 && rightPieceSnapped && !obtuseShifted ? (
                   <span className="text-amber-800 font-extrabold">
                     Bước 3: Kéo phần tam giác nhô bên trái sang cạnh phải để tạo Hình chữ nhật!
                   </span>
+                ) : demoMode === 1 || demoMode === 4 ? (
+                  <span className="text-sky-800 font-extrabold">
+                    Bước 2: Tam giác 2 đã tách thành 2 mảnh! Hãy kéo, xoay 180° và ghép vào Tam giác 1 thành Hình chữ nhật!
+                  </span>
                 ) : (
                   <span className="text-sky-800 font-extrabold">
-                    Bước 2: Kéo các mảnh ghép vào khung để biến hình tam giác thành Hình chữ nhật!
+                    Bước 2: Hãy kéo, xoay 180° và di chuyển Tam giác 2 ghép vào Tam giác 1!
                   </span>
                 )
               ) : selectedShape === 'trapezoid' ? (
@@ -1584,10 +1791,10 @@ const Shape2DPanel: React.FC = () => {
           {/* Nút hành động nhanh trên góc phải bảng tương tác */}
           {selectedShape !== 'circle' && (
             <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
-              {((selectedShape === 'triangle' && isAltitudeDrawn) ||
+              {((selectedShape === 'triangle' && (isAlt1Drawn || isAlt2Drawn)) ||
                 (selectedShape === 'trapezoid' && (trapRightAltDrawn || (demoMode === 1 && trapLeftAltDrawn)))) && (
                 <button
-                  onClick={resetPuzzle}
+                  onClick={() => resetPuzzle()}
                   className="px-2.5 py-1.5 rounded-xl font-bold text-xs bg-white/95 hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-sm transition-all flex items-center gap-1 cursor-pointer"
                   title="Kẻ lại chiều cao từ đầu"
                 >
@@ -1599,7 +1806,7 @@ const Shape2DPanel: React.FC = () => {
                 onClick={toggleSnap}
                 className={`px-3 py-1.5 rounded-xl font-extrabold text-xs shadow-md transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer ${
                   selectedShape === 'triangle'
-                    ? !isAltitudeDrawn
+                    ? !isBothAltsDrawn
                       ? 'bg-rose-600 hover:bg-rose-700 text-white'
                       : isTriangleRectComplete
                         ? 'bg-amber-500 hover:bg-amber-600 text-white'
@@ -1612,7 +1819,7 @@ const Shape2DPanel: React.FC = () => {
                 }`}
               >
                 {selectedShape === 'triangle' ? (
-                  !isAltitudeDrawn ? (
+                  !isBothAltsDrawn ? (
                     <>
                       <Ruler size={14} /> Kẻ chiều cao mẫu
                     </>
@@ -1674,33 +1881,508 @@ const Shape2DPanel: React.FC = () => {
               </linearGradient>
             </defs>
 
-            {/* ================= 1. HÌNH TAM GIÁC (TỰ KẺ ĐƯỜNG CAO + GHÉP THÀNH HÌNH CHỮ NHẬT) ================= */}
+            {/* ================= 1. HÌNH TAM GIÁC (2 TAM GIÁC BẰNG NHAU -> KẺ ĐƯỜNG CAO -> TÁCH TAM GIÁC 2 & KÉO XOAY GHÉP HCN) ================= */}
             {selectedShape === 'triangle' && (() => {
-              const ox = config.originX ?? 280;
-              const oy = config.originY ?? 325;
-              const bw = config.baseWidth ?? 200;
-              const hp = config.heightPx ?? 160;
-              const ax = config.apexX ?? 130;
-              const ay = config.apexY ?? -160;
+              const ox1 = config.originX ?? 172;
+              const ox2 = config.originX2 ?? 408;
+              const oy = config.originY ?? 300;
+              const bw = config.baseWidth ?? 180;
+              const hp = config.heightPx ?? 120;
+              const ax = config.apexX ?? 112;
+              const ay = config.apexY ?? -120;
               const altX = config.altitudeX;
-              const apexSvgX = ox + ax;
-              const apexSvgY = oy + ay;
-              const footSvgX = ox + altX;
-              const footSvgY = oy;
+              const activeOriginX = (activeTriAlt ?? triClickAlt) === 2 ? ox2 : ox1;
+              const activeApexSvgX = activeOriginX + ax;
+              const activeApexSvgY = oy + ay;
+              const activeFootSvgX = activeOriginX + altX;
+              const activeFootSvgY = oy;
               const isNearRightAngle =
                 drawPt !== null &&
-                Math.abs(drawPt.x - footSvgX) <= 34 &&
-                Math.abs(drawPt.y - footSvgY) <= 45;
+                Math.abs(drawPt.x - activeFootSvgX) <= 34 &&
+                Math.abs(drawPt.y - activeFootSvgY) <= 45;
 
-              // Cho Tam giác tù: tính chính xác điểm cắt K trên cạnh CB tại x = 0 và độ nhô overhang
-              const overhang = config.overhang ?? Math.max(26, Math.abs(ax));
+              const overhang = config.overhang ?? Math.max(24, Math.abs(ax));
               const kY = -hp * (bw / (bw + overhang));
+              const aText = `a = ${params.base} ${params.unit}`;
+              const aW = Math.max(78, aText.length * 7.2 + 16);
+              const hText = `h = ${params.height} ${params.unit}`;
+              const hW = Math.max(74, hText.length * 7.2 + 16);
+              const rotR = Math.min(48, Math.max(26, hp * 0.44));
+
+              const renderTriBaseLabel = () => (
+                <>
+                  <rect
+                    x={bw / 2 - aW / 2}
+                    y="14"
+                    width={aW}
+                    height="22"
+                    rx="6"
+                    fill="#ffffff"
+                    stroke="#bae6fd"
+                    strokeWidth="1.5"
+                  />
+                  <text
+                    x={bw / 2}
+                    y="29"
+                    textAnchor="middle"
+                    className="text-xs font-black fill-sky-800 font-mono"
+                  >
+                    {aText}
+                  </text>
+                </>
+              );
+
+              const renderTriAltitude = (strokeColor = '#dc2626') => {
+                const hSymbolX =
+                  altX === 0
+                    ? 12
+                    : altX < 0
+                      ? altX + Math.min(12, Math.max(8, Math.round(Math.abs(altX) * 0.28)))
+                      : altX - Math.min(13, Math.max(8, Math.round(altX * 0.25)));
+                const hSymbolY = -hp * 0.38;
+
+                return (
+                  <g className="pointer-events-none">
+                    <line
+                      x1={altX}
+                      y1="0"
+                      x2={altX}
+                      y2={-hp}
+                      stroke={strokeColor}
+                      strokeWidth="3"
+                      strokeDasharray="6 4"
+                    />
+                    <rect
+                      x={altX > 0 ? altX - 11 : altX}
+                      y="-11"
+                      width="11"
+                      height="11"
+                      fill="none"
+                      stroke={strokeColor}
+                      strokeWidth="1.8"
+                    />
+                    {/* Kí hiệu h gọn gàng nằm hẳn trong hình, bên cạnh đường cao AH */}
+                    <rect
+                      x={hSymbolX - 8}
+                      y={hSymbolY - 9}
+                      width="16"
+                      height="17"
+                      rx="4"
+                      fill="#ffffff"
+                      fillOpacity="0.9"
+                    />
+                    <text
+                      x={hSymbolX}
+                      y={hSymbolY + 4}
+                      textAnchor="middle"
+                      className="text-xs font-black fill-rose-600 font-serif italic"
+                    >
+                      h
+                    </text>
+                  </g>
+                );
+              };
+
+              // Chú thích kích thước h = ... nằm hoàn toàn bên ngoài hình, không bị cạnh hay mảnh ghép che
+              const renderExternalHeightCallout = (
+                side: 'left' | 'right',
+                originX: number,
+                showRectWidthTag = false
+              ) => {
+                if (side === 'left') {
+                  const leftBound = demoMode === 2 ? -overhang : 0;
+                  const dimX = leftBound - 18;
+                  const boxX = Math.max(-originX + 6, dimX - 8 - hW);
+                  return (
+                    <g transform={`translate(${originX}, ${oy})`} className="pointer-events-none">
+                      {/* Đường gióng ngang mờ từ đỉnh và cạnh đáy ra thước đo ngoài */}
+                      <line
+                        x1={ax}
+                        y1={-hp}
+                        x2={dimX}
+                        y2={-hp}
+                        stroke="#fda4af"
+                        strokeWidth="1.4"
+                        strokeDasharray="3 3"
+                      />
+                      <line
+                        x1={leftBound}
+                        y1="0"
+                        x2={dimX}
+                        y2="0"
+                        stroke="#fda4af"
+                        strokeWidth="1.4"
+                        strokeDasharray="3 3"
+                      />
+                      {/* Thước đo chiều cao bên ngoài hình */}
+                      <line x1={dimX} y1="0" x2={dimX} y2={-hp} stroke="#e11d48" strokeWidth="2" />
+                      <line x1={dimX - 4} y1="0" x2={dimX + 4} y2="0" stroke="#e11d48" strokeWidth="2" />
+                      <line x1={dimX - 4} y1={-hp} x2={dimX + 4} y2={-hp} stroke="#e11d48" strokeWidth="2" />
+
+                      {showRectWidthTag && hp >= 70 && (
+                        <g>
+                          <rect
+                            x={boxX + (hW - 72) / 2}
+                            y={-hp / 2 - 33}
+                            width="72"
+                            height="19"
+                            rx="5"
+                            fill="#ecfdf5"
+                            stroke="#059669"
+                            strokeWidth="1.4"
+                          />
+                          <text
+                            x={boxX + hW / 2}
+                            y={-hp / 2 - 20}
+                            textAnchor="middle"
+                            className="text-[10px] font-black fill-emerald-800 font-mono"
+                          >
+                            Rộng = h
+                          </text>
+                        </g>
+                      )}
+
+                      <rect
+                        x={boxX}
+                        y={-hp / 2 - 11}
+                        width={hW}
+                        height="22"
+                        rx="6"
+                        fill="#ffffff"
+                        stroke="#fca5a5"
+                        strokeWidth="1.6"
+                      />
+                      <text
+                        x={boxX + hW / 2}
+                        y={-hp / 2 + 4}
+                        textAnchor="middle"
+                        className="text-xs font-black fill-rose-600 font-mono"
+                      >
+                        {hText}
+                      </text>
+                    </g>
+                  );
+                }
+
+                const dimX = bw + 18;
+                const boxX = Math.min(754 - originX - hW, dimX + 8);
+                return (
+                  <g transform={`translate(${originX}, ${oy})`} className="pointer-events-none">
+                    <line
+                      x1={ax}
+                      y1={-hp}
+                      x2={dimX}
+                      y2={-hp}
+                      stroke="#fda4af"
+                      strokeWidth="1.4"
+                      strokeDasharray="3 3"
+                    />
+                    <line
+                      x1={bw}
+                      y1="0"
+                      x2={dimX}
+                      y2="0"
+                      stroke="#fda4af"
+                      strokeWidth="1.4"
+                      strokeDasharray="3 3"
+                    />
+                    <line x1={dimX} y1="0" x2={dimX} y2={-hp} stroke="#e11d48" strokeWidth="2" />
+                    <line x1={dimX - 4} y1="0" x2={dimX + 4} y2="0" stroke="#e11d48" strokeWidth="2" />
+                    <line x1={dimX - 4} y1={-hp} x2={dimX + 4} y2={-hp} stroke="#e11d48" strokeWidth="2" />
+                    <rect
+                      x={boxX}
+                      y={-hp / 2 - 11}
+                      width={hW}
+                      height="22"
+                      rx="6"
+                      fill="#ffffff"
+                      stroke="#fca5a5"
+                      strokeWidth="1.6"
+                    />
+                    <text
+                      x={boxX + hW / 2}
+                      y={-hp / 2 + 4}
+                      textAnchor="middle"
+                      className="text-xs font-black fill-rose-600 font-mono"
+                    >
+                      {hText}
+                    </text>
+                  </g>
+                );
+              };
+
+              const renderEqualMarks = (strokeCol: string) => {
+                if (demoMode !== 4 || isTriangleRectComplete) return null;
+                const lenLeft = Math.hypot(ax, hp) || 1;
+                const nxL = (hp / lenLeft) * 5;
+                const nyL = (ax / lenLeft) * 5;
+                const lenRight = Math.hypot(bw - ax, hp) || 1;
+                const nxR = (-hp / lenRight) * 5;
+                const nyR = ((bw - ax) / lenRight) * 5;
+                return (
+                  <g stroke={strokeCol} strokeWidth="2.4" strokeLinecap="round" className="pointer-events-none">
+                    <line x1={bw / 2} y1="-5" x2={bw / 2} y2="5" />
+                    <line x1={ax / 2 - nxL} y1={-hp / 2 - nyL} x2={ax / 2 + nxL} y2={-hp / 2 + nyL} />
+                    <line x1={(bw + ax) / 2 - nxR} y1={-hp / 2 - nyR} x2={(bw + ax) / 2 + nxR} y2={-hp / 2 + nyR} />
+                  </g>
+                );
+              };
+
+              const renderApexHandle = (triIndex: 1 | 2) => {
+                const isDrawingThis = activeTriAlt === triIndex || triClickAlt === triIndex;
+                const pillW = bw < 100 ? 96 : 132;
+                return (
+                  <g
+                    onMouseDown={(e) => handleApexPointerDown(triIndex, e)}
+                    onTouchStart={(e) => handleApexPointerDown(triIndex, e)}
+                    className="cursor-crosshair"
+                  >
+                    {isDrawingThis && (
+                      <g className="pointer-events-none">
+                        <line
+                          x1={ax}
+                          y1={ay}
+                          x2={altX}
+                          y2="0"
+                          stroke="#94a3b8"
+                          strokeWidth="1.5"
+                          strokeDasharray="4 4"
+                          opacity="0.75"
+                        />
+                        <circle
+                          cx={altX}
+                          cy="0"
+                          r="12"
+                          fill={isNearRightAngle ? '#10b981' : '#f43f5e'}
+                          fillOpacity="0.22"
+                          stroke={isNearRightAngle ? '#059669' : '#e11d48'}
+                          strokeWidth="2"
+                          strokeDasharray="3 2"
+                        />
+                      </g>
+                    )}
+                    <circle
+                      cx={ax}
+                      cy={ay}
+                      r="15"
+                      fill="#f43f5e"
+                      fillOpacity="0.18"
+                      className="animate-ping"
+                    />
+                    <circle
+                      cx={ax}
+                      cy={ay}
+                      r="8.5"
+                      fill="#e11d48"
+                      stroke="#ffffff"
+                      strokeWidth="2.5"
+                    />
+                    <circle cx={ax} cy={ay} r="22" fill="transparent" />
+                    <g transform={`translate(${ax}, ${ay - 26})`} className="pointer-events-none">
+                      <rect
+                        x={-pillW / 2}
+                        y="-11"
+                        width={pillW}
+                        height="20"
+                        rx="7"
+                        fill="#be123c"
+                        opacity="0.95"
+                      />
+                      <text
+                        x="0"
+                        y="2.5"
+                        textAnchor="middle"
+                        className="text-[10px] font-black fill-white"
+                      >
+                        {bw < 100 ? '⬇ Kẻ h' : '⬇ Kéo xuống đáy kẻ h'}
+                      </text>
+                    </g>
+                  </g>
+                );
+              };
+
+              // Hàm vẽ từng mảnh ghép của Tam giác 2 có hỗ trợ Kéo di chuyển + Tay cầm xoay + Nút xoay nhanh
+              const renderMovableTriPiece = (
+                pieceKey: 'left' | 'right',
+                points: string,
+                center: { x: number; y: number },
+                offset: { x: number; y: number },
+                angle: number,
+                snapped: boolean,
+                fillColor: string,
+                strokeColor: string,
+                label: string
+              ) => {
+                const normAngle = ((Math.round(angle) % 360) + 360) % 360;
+                const angleReady = isAngle180(normAngle);
+                const handleRad = ((normAngle - 90) * Math.PI) / 180;
+                const hx = center.x + rotR * Math.cos(handleRad);
+                const hy = center.y + rotR * Math.sin(handleRad);
+                const badgeY = Math.min(-hp - 18, center.y - rotR - 18);
+
+                return (
+                  <g
+                    transform={`translate(${ox1 + offset.x}, ${oy + offset.y})`}
+                    filter="url(#shapeShadow)"
+                  >
+                    {/* Nhóm hình học xoay quanh tâm mảnh */}
+                    <g
+                      transform={`translate(${center.x}, ${center.y}) rotate(${angle}) translate(${-center.x}, ${-center.y})`}
+                      onMouseDown={(e) => handleTriPiecePointerDown(pieceKey, e)}
+                      onTouchStart={(e) => handleTriPiecePointerDown(pieceKey, e)}
+                      className={snapped ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'}
+                    >
+                      <polygon
+                        points={points}
+                        fill={fillColor}
+                        fillOpacity={snapped ? '0.26' : '0.42'}
+                        stroke={strokeColor}
+                        strokeWidth="3"
+                        strokeLinejoin="round"
+                        strokeDasharray={snapped ? 'none' : '6 4'}
+                      />
+                      {/* Ký hiệu góc vuông đi theo mảnh ghép để học sinh thấy khớp vào góc hình chữ nhật */}
+                      {(demoMode === 1 || demoMode === 4) && (
+                        <rect
+                          x={pieceKey === 'left' ? altX - 10 : altX}
+                          y="-10"
+                          width="10"
+                          height="10"
+                          fill="none"
+                          stroke="#dc2626"
+                          strokeWidth="1.8"
+                          className="pointer-events-none"
+                        />
+                      )}
+                      {demoMode === 3 && (
+                        <rect
+                          x="0"
+                          y="-10"
+                          width="10"
+                          height="10"
+                          fill="none"
+                          stroke="#dc2626"
+                          strokeWidth="1.8"
+                          className="pointer-events-none"
+                        />
+                      )}
+                    </g>
+
+                    {/* Điều khiển xoay & di chuyển (chỉ hiện khi chưa ghép vào Tam giác 1) */}
+                    {!snapped && (
+                      <>
+                        {/* Vòng tròn hướng dẫn xoay */}
+                        <circle
+                          cx={center.x}
+                          cy={center.y}
+                          r={rotR}
+                          fill="none"
+                          stroke={angleReady ? '#059669' : '#7c3aed'}
+                          strokeWidth="1.4"
+                          strokeDasharray="3 3"
+                          opacity="0.55"
+                          className="pointer-events-none"
+                        />
+                        <line
+                          x1={center.x}
+                          y1={center.y}
+                          x2={hx}
+                          y2={hy}
+                          stroke={angleReady ? '#059669' : '#7c3aed'}
+                          strokeWidth="1.8"
+                          strokeDasharray="3 2"
+                          className="pointer-events-none"
+                        />
+                        <circle
+                          cx={center.x}
+                          cy={center.y}
+                          r="3.5"
+                          fill={angleReady ? '#059669' : '#7c3aed'}
+                          className="pointer-events-none"
+                        />
+
+                        {/* Nhãn mảnh ghép đứng thẳng tại tâm */}
+                        <g className="pointer-events-none">
+                          <rect
+                            x={center.x - 32}
+                            y={center.y - 10}
+                            width="64"
+                            height="18"
+                            rx="5"
+                            fill="#ffffff"
+                            fillOpacity="0.92"
+                            stroke={strokeColor}
+                            strokeWidth="1"
+                          />
+                          <text
+                            x={center.x}
+                            y={center.y + 3}
+                            textAnchor="middle"
+                            className="text-[10px] font-black fill-slate-800"
+                          >
+                            {label}
+                          </text>
+                        </g>
+
+                        {/* Nút bấm xoay nhanh +90° / trạng thái góc ngay phía trên mảnh */}
+                        <g
+                          transform={`translate(${center.x}, ${badgeY})`}
+                          onClick={(e) => handleQuickRotateTriPiece(pieceKey, e)}
+                          className="cursor-pointer"
+                        >
+                          <rect
+                            x="-48"
+                            y="-11"
+                            width="96"
+                            height="21"
+                            rx="7"
+                            fill={angleReady ? '#059669' : '#7c3aed'}
+                            className="shadow-xs"
+                          />
+                          <text
+                            x="0"
+                            y="3"
+                            textAnchor="middle"
+                            className="text-[10px] font-black fill-white"
+                          >
+                            {angleReady ? '✓ 180° · Kéo ghép' : `↻ Xoay (${normAngle}°)`}
+                          </text>
+                        </g>
+
+                        {/* Tay cầm tròn kéo xoay liên tục 360° */}
+                        <g
+                          transform={`translate(${hx}, ${hy})`}
+                          onMouseDown={(e) => handleTriRotatePointerDown(pieceKey, e)}
+                          onTouchStart={(e) => handleTriRotatePointerDown(pieceKey, e)}
+                          className="cursor-grab active:cursor-grabbing"
+                        >
+                          <circle r="18" fill="transparent" />
+                          <circle
+                            r="10.5"
+                            fill={angleReady ? '#10b981' : '#8b5cf6'}
+                            stroke="#ffffff"
+                            strokeWidth="2"
+                          />
+                          <text
+                            x="0"
+                            y="3.5"
+                            textAnchor="middle"
+                            className="text-[11px] font-black fill-white pointer-events-none"
+                          >
+                            ↻
+                          </text>
+                        </g>
+                      </>
+                    )}
+                  </g>
+                );
+              };
 
               return (
                 <>
-                  {/* Khung gợi ý Hình chữ nhật sau khi đã kẻ xong chiều cao */}
-                  {isAltitudeDrawn && !isTriangleRectComplete && (
-                    <g transform={`translate(${ox}, ${oy})`}>
+                  {/* Khung gợi ý Hình chữ nhật quanh Tam giác 1 sau khi đã kẻ xong cả 2 đường cao */}
+                  {isBothAltsDrawn && !isTriangleRectComplete && (
+                    <g transform={`translate(${ox1}, ${oy})`}>
                       <rect
                         x="0"
                         y={-hp}
@@ -1724,9 +2406,8 @@ const Shape2DPanel: React.FC = () => {
                     </g>
                   )}
 
-                  {/* Khối Hình Tam Giác Gốc (tại vị trí trung tâm ox, oy) */}
-                  <g transform={`translate(${ox}, ${oy})`} filter="url(#shapeShadow)">
-                    {/* Với Tam giác tù ở Bước 3 (đã ghép thành hình bình hành): tách phần bên trái x < 0 để kéo sang phải */}
+                  {/* ============== TAM GIÁC 1 (BÊN TRÁI) ============== */}
+                  <g transform={`translate(${ox1}, ${oy})`} filter="url(#shapeShadow)">
                     {demoMode === 2 && rightPieceSnapped ? (
                       <>
                         {/* Phần cố định nằm trong khung hình chữ nhật [0..bw] của Tam giác 1 */}
@@ -1748,7 +2429,7 @@ const Shape2DPanel: React.FC = () => {
                           strokeLinejoin="round"
                         />
 
-                        {/* Mảnh nhô bên trái x < 0 (gồm 2 phần thuộc Tam giác 1 & Tam giác 2) để kéo sang phải thành HCN */}
+                        {/* Mảnh nhô bên trái x < 0 để kéo sang phải thành HCN */}
                         <g
                           transform={`translate(${obtuseShiftOffset.x}, ${obtuseShiftOffset.y})`}
                           onMouseDown={(e) => handleTriPiecePointerDown('obtuseShift', e)}
@@ -1793,36 +2474,19 @@ const Shape2DPanel: React.FC = () => {
                         </g>
                       </>
                     ) : (
-                      /* Tam giác gốc bình thường */
                       <polygon
                         points={config.points}
                         fill="#0284c7"
-                        fillOpacity={isTriangleRectComplete ? "0.26" : "0.32"}
+                        fillOpacity={isTriangleRectComplete ? '0.26' : '0.32'}
                         stroke="#0284c7"
                         strokeWidth="3.5"
                         strokeLinejoin="round"
                       />
                     )}
 
-                    {/* Ký hiệu cạnh đáy & 2 cạnh bên cho 4. Tam giác đều / cân */}
-                    {demoMode === 4 && !isTriangleRectComplete && (() => {
-                      const lenLeft = Math.hypot(ax, hp) || 1;
-                      const nxL = (hp / lenLeft) * 5;
-                      const nyL = (ax / lenLeft) * 5;
-                      const lenRight = Math.hypot(bw - ax, hp) || 1;
-                      const nxR = (-hp / lenRight) * 5;
-                      const nyR = ((bw - ax) / lenRight) * 5;
-                      return (
-                        <g stroke="#0369a1" strokeWidth="2.5" strokeLinecap="round" className="pointer-events-none">
-                          <line x1={bw / 2} y1="-5" x2={bw / 2} y2="5" />
-                          <line x1={ax / 2 - nxL} y1={-hp / 2 - nyL} x2={ax / 2 + nxL} y2={-hp / 2 + nyL} />
-                          <line x1={(bw + ax) / 2 - nxR} y1={-hp / 2 - nyR} x2={(bw + ax) / 2 + nxR} y2={-hp / 2 + nyR} />
-                        </g>
-                      );
-                    })()}
+                    {renderEqualMarks('#0369a1')}
 
-                    {/* Đoạn kéo dài cạnh đáy cho Tam giác tù */}
-                    {demoMode === 2 && (isAltitudeDrawn || isDrawingAltitude || isClickDrawMode) && !isTriangleRectComplete && (
+                    {demoMode === 2 && (isAlt1Drawn || activeTriAlt === 1 || triClickAlt === 1) && !isTriangleRectComplete && (
                       <line
                         x1="0"
                         y1="0"
@@ -1834,199 +2498,167 @@ const Shape2DPanel: React.FC = () => {
                       />
                     )}
 
-                    {/* Đường cao h (CHỈ HIỆN SAU KHI NGƯỜI DÙNG ĐÃ KẺ) */}
-                    {isAltitudeDrawn && (
-                      <g className="pointer-events-none">
-                        <line
-                          x1={altX}
-                          y1="0"
-                          x2={altX}
-                          y2={-hp}
-                          stroke="#dc2626"
-                          strokeWidth="3"
-                          strokeDasharray="6 4"
-                        />
-                        {/* Ký hiệu góc vuông chân đường cao */}
-                        <rect
-                          x={altX > 0 ? altX - 12 : altX}
-                          y="-12"
-                          width="12"
-                          height="12"
-                          fill="none"
-                          stroke="#dc2626"
-                          strokeWidth="1.8"
-                        />
-                        {/* Nhãn chiều cao h */}
-                        {(() => {
-                          const hText = `h = ${params.height} ${params.unit}`;
-                          const hW = Math.max(78, hText.length * 7.5 + 18);
-                          return (
-                            <>
-                              <rect
-                                x={altX > 0 ? altX + 8 : altX - hW - 8}
-                                y={-hp / 2 - 11}
-                                width={hW}
-                                height="22"
-                                rx="6"
-                                fill="#ffffff"
-                                stroke="#fca5a5"
-                                strokeWidth="1.5"
-                              />
-                              <text
-                                x={altX > 0 ? altX + 8 + hW / 2 : altX - 8 - hW / 2}
-                                y={-hp / 2 + 4}
-                                textAnchor="middle"
-                                className="text-xs font-black fill-rose-600 font-mono"
-                              >
-                                {hText}
-                              </text>
-                            </>
-                          );
-                        })()}
-                      </g>
-                    )}
+                    {isAlt1Drawn && !isBothAltsDrawn && renderTriAltitude()}
+                    {renderTriBaseLabel()}
 
-                    {/* Nhãn cạnh đáy a */}
-                    {(() => {
-                      const aText = `a = ${params.base} ${params.unit}`;
-                      const aW = Math.max(82, aText.length * 7.5 + 18);
-                      return (
-                        <>
-                          <rect
-                            x={bw / 2 - aW / 2}
-                            y="14"
-                            width={aW}
-                            height="22"
-                            rx="6"
-                            fill="#ffffff"
-                            stroke="#bae6fd"
-                            strokeWidth="1.5"
-                          />
-                          <text
-                            x={bw / 2}
-                            y="29"
-                            textAnchor="middle"
-                            className="text-xs font-black fill-sky-800 font-mono"
-                          >
-                            {aText}
-                          </text>
-                        </>
-                      );
-                    })()}
-
-                    {/* Nhãn Tam giác gốc */}
-                    {!isTriangleRectComplete && !(demoMode === 2 && rightPieceSnapped) && (
-                      <text
-                        x={demoMode === 2 ? bw / 2 - 20 : ax}
-                        y={-36}
-                        textAnchor="middle"
-                        className="text-xs font-black fill-sky-900 pointer-events-none"
-                      >
-                        {demoMode === 4 ? 'Tam giác đều' : 'Tam giác gốc'}
-                      </text>
-                    )}
-
-                    {/* Các đỉnh tam giác */}
                     <circle cx="0" cy="0" r="5" fill="#0284c7" />
                     <circle cx={bw} cy="0" r="5" fill="#0284c7" />
 
-                    {/* Điểm đỉnh C tương tác để kéo kẻ chiều cao (khi chưa kẻ) */}
-                    {!isAltitudeDrawn ? (
-                      <g
-                        onMouseDown={handleApexPointerDown}
-                        onTouchStart={handleApexPointerDown}
-                        className="cursor-crosshair"
-                      >
-                        {/* Đường gióng gợi ý hướng vuông góc mờ khi đang kéo */}
-                        {(isDrawingAltitude || isClickDrawMode) && (
-                          <g className="pointer-events-none">
-                            <line
-                              x1={ax}
-                              y1={ay}
-                              x2={altX}
-                              y2="0"
-                              stroke="#94a3b8"
-                              strokeWidth="1.5"
-                              strokeDasharray="4 4"
-                              opacity="0.7"
-                            />
-                            <circle
-                              cx={altX}
-                              cy="0"
-                              r="12"
-                              fill={isNearRightAngle ? '#10b981' : '#f43f5e'}
-                              fillOpacity="0.22"
-                              stroke={isNearRightAngle ? '#059669' : '#e11d48'}
-                              strokeWidth="2"
-                              strokeDasharray="3 2"
-                            />
-                          </g>
-                        )}
-                        <circle
-                          cx={ax}
-                          cy={ay}
-                          r="16"
-                          fill="#f43f5e"
-                          fillOpacity="0.18"
-                          className="animate-ping"
-                        />
-                        <circle
-                          cx={ax}
-                          cy={ay}
-                          r="9"
-                          fill="#e11d48"
-                          stroke="#ffffff"
-                          strokeWidth="2.5"
-                        />
-                        <circle cx={ax} cy={ay} r="22" fill="transparent" />
-                        {/* Nhãn hướng dẫn kéo từ đỉnh */}
-                        <g transform={`translate(${ax}, ${ay - 28})`} className="pointer-events-none">
-                          <rect
-                            x="-92"
-                            y="-12"
-                            width="184"
-                            height="22"
-                            rx="8"
-                            fill="#be123c"
-                            opacity="0.95"
-                          />
-                          <text
-                            x="0"
-                            y="3"
-                            textAnchor="middle"
-                            className="text-[10px] font-black fill-white"
-                          >
-                            ⬇ Kéo từ đỉnh xuống đáy kẻ h
-                          </text>
-                        </g>
-                      </g>
+                    {!isAlt1Drawn ? (
+                      renderApexHandle(1)
                     ) : (
                       <circle cx={ax} cy={ay} r="5" fill="#0284c7" />
                     )}
                   </g>
 
+                  {/* ============== TAM GIÁC 2 (BÊN PHẢI - BẰNG TAM GIÁC 1) ============== */}
+                  {!isBothAltsDrawn ? (
+                    <g transform={`translate(${ox2}, ${oy})`} filter="url(#shapeShadow)">
+                      <polygon
+                        points={config.points}
+                        fill="#10b981"
+                        fillOpacity="0.32"
+                        stroke="#059669"
+                        strokeWidth="3.5"
+                        strokeLinejoin="round"
+                      />
+                      {renderEqualMarks('#047857')}
+
+                      {demoMode === 2 && (isAlt2Drawn || activeTriAlt === 2 || triClickAlt === 2) && (
+                        <line
+                          x1="0"
+                          y1="0"
+                          x2={altX}
+                          y2="0"
+                          stroke="#dc2626"
+                          strokeWidth="2"
+                          strokeDasharray="4 4"
+                        />
+                      )}
+
+                      {isAlt2Drawn && renderTriAltitude()}
+                      {renderTriBaseLabel()}
+
+                      <circle cx="0" cy="0" r="5" fill="#059669" />
+                      <circle cx={bw} cy="0" r="5" fill="#059669" />
+
+                      {!isAlt2Drawn ? (
+                        renderApexHandle(2)
+                      ) : (
+                        <circle cx={ax} cy={ay} r="5" fill="#059669" />
+                      )}
+                    </g>
+                  ) : (
+                    /* SAU KHI KẺ ĐƯỜNG CAO CẢ 2 TAM GIÁC: Tam giác 2 tách ra để kéo, xoay, di chuyển */
+                    <>
+                      {(demoMode === 1 || demoMode === 4) && config.leftPiecePoints &&
+                        renderMovableTriPiece(
+                          'left',
+                          config.leftPiecePoints,
+                          config.leftPieceCenter ?? { x: ax / 2, y: -hp / 2 },
+                          leftPieceOffset,
+                          leftPieceAngle,
+                          leftPieceSnapped,
+                          '#10b981',
+                          '#059669',
+                          'Mảnh 1'
+                        )}
+
+                      {!(demoMode === 2 && rightPieceSnapped) && config.rightPiecePoints &&
+                        renderMovableTriPiece(
+                          'right',
+                          config.rightPiecePoints,
+                          config.rightPieceCenter ?? { x: (ax + bw) / 2, y: -hp / 2 },
+                          rightPieceOffset,
+                          rightPieceAngle,
+                          rightPieceSnapped,
+                          demoMode === 1 || demoMode === 4 ? '#14b8a6' : '#10b981',
+                          demoMode === 1 || demoMode === 4 ? '#0f766e' : '#059669',
+                          demoMode === 1 || demoMode === 4 ? 'Mảnh 2' : 'Hình 2'
+                        )}
+                    </>
+                  )}
+
+                  {/* Tên Hình 1 và Hình 2 nằm gọn bên dưới chân hai tam giác */}
+                  {!isTriangleRectComplete && (
+                    <g className="pointer-events-none">
+                      <g transform={`translate(${ox1 + bw / 2}, ${oy + 45})`}>
+                        <rect
+                          x="-33"
+                          y="0"
+                          width="66"
+                          height="21"
+                          rx="7"
+                          fill="#eff6ff"
+                          stroke="#93c5fd"
+                          strokeWidth="1.5"
+                        />
+                        <text
+                          x="0"
+                          y="14"
+                          textAnchor="middle"
+                          className="text-xs font-black fill-sky-900"
+                        >
+                          Hình 1
+                        </text>
+                      </g>
+
+                      <g transform={`translate(${ox2 + bw / 2}, ${oy + 45})`}>
+                        <rect
+                          x="-33"
+                          y="0"
+                          width="66"
+                          height="21"
+                          rx="7"
+                          fill="#ecfdf5"
+                          stroke="#6ee7b7"
+                          strokeWidth="1.5"
+                        />
+                        <text
+                          x="0"
+                          y="14"
+                          textAnchor="middle"
+                          className="text-xs font-black fill-emerald-900"
+                        >
+                          Hình 2
+                        </text>
+                      </g>
+                    </g>
+                  )}
+
+                  {/* Vẽ đè đường cao + kí hiệu h gọn bên trong Tam giác 1 lên trên các mảnh ghép để không bị nét mảnh cắt ngang */}
+                  {isAlt1Drawn && isBothAltsDrawn && (
+                    <g transform={`translate(${ox1}, ${oy})`} className="pointer-events-none">
+                      {renderTriAltitude()}
+                    </g>
+                  )}
+
+                  {/* Chú thích h = ... nằm hoàn toàn bên ngoài hình (không bị chồng lấn) */}
+                  {isAlt1Drawn && renderExternalHeightCallout('left', ox1, isTriangleRectComplete)}
+                  {isAlt2Drawn && !isAlt1Drawn && renderExternalHeightCallout('right', ox2, false)}
+
                   {/* Nét vẽ đường cao tạm thời khi người dùng đang kéo */}
-                  {(isDrawingAltitude || isClickDrawMode) && drawPt && !isAltitudeDrawn && (
+                  {(activeTriAlt || triClickAlt) && drawPt && !isBothAltsDrawn && (
                     <g className="pointer-events-none">
                       <line
-                        x1={apexSvgX}
-                        y1={apexSvgY}
-                        x2={isNearRightAngle ? footSvgX : drawPt.x}
-                        y2={isNearRightAngle ? footSvgY : drawPt.y}
+                        x1={activeApexSvgX}
+                        y1={activeApexSvgY}
+                        x2={isNearRightAngle ? activeFootSvgX : drawPt.x}
+                        y2={isNearRightAngle ? activeFootSvgY : drawPt.y}
                         stroke={isNearRightAngle ? '#059669' : '#e11d48'}
                         strokeWidth="3"
                         strokeDasharray="6 4"
                       />
                       <circle
-                        cx={isNearRightAngle ? footSvgX : drawPt.x}
-                        cy={isNearRightAngle ? footSvgY : drawPt.y}
+                        cx={isNearRightAngle ? activeFootSvgX : drawPt.x}
+                        cy={isNearRightAngle ? activeFootSvgY : drawPt.y}
                         r="6"
                         fill={isNearRightAngle ? '#10b981' : '#e11d48'}
                         stroke="#ffffff"
                         strokeWidth="2"
                       />
                       {isNearRightAngle && (
-                        <g transform={`translate(${footSvgX}, ${footSvgY})`}>
+                        <g transform={`translate(${activeFootSvgX}, ${activeFootSvgY})`}>
                           <rect
                             x={altX > 0 ? -12 : 0}
                             y="-12"
@@ -2045,96 +2677,9 @@ const Shape2DPanel: React.FC = () => {
                     </g>
                   )}
 
-                  {/* GIAI ĐOẠN 2: CÁC MẢNH GHÉP THÀNH HÌNH CHỮ NHẬT (chỉ hiện sau khi đã kẻ chiều cao) */}
-                  {isAltitudeDrawn && (
-                    <>
-                      {/* Mảnh ghép Trái (cho Tam giác nhọn & Tam giác đều) */}
-                      {(demoMode === 1 || demoMode === 4) && config.leftPiecePoints && (
-                        <g
-                          transform={`translate(${ox + leftPieceOffset.x}, ${oy + leftPieceOffset.y})`}
-                          onMouseDown={(e) => handleTriPiecePointerDown('left', e)}
-                          onTouchStart={(e) => handleTriPiecePointerDown('left', e)}
-                          className={leftPieceSnapped ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'}
-                          filter="url(#shapeShadow)"
-                        >
-                          <polygon
-                            points={config.leftPiecePoints}
-                            fill="#10b981"
-                            fillOpacity={leftPieceSnapped ? "0.26" : "0.45"}
-                            stroke="#059669"
-                            strokeWidth="3"
-                            strokeLinejoin="round"
-                            strokeDasharray={leftPieceSnapped ? "none" : "6 4"}
-                          />
-                          {!leftPieceSnapped && (
-                            <g className="pointer-events-none">
-                              <text
-                                x={altX * 0.38}
-                                y={-hp * 0.68}
-                                textAnchor="middle"
-                                className="text-[11px] font-black fill-emerald-950"
-                              >
-                                Mảnh trái
-                              </text>
-                              <text
-                                x={altX * 0.38}
-                                y={-hp * 0.54}
-                                textAnchor="middle"
-                                className="text-[10px] font-bold fill-emerald-800"
-                              >
-                                Kéo ghép ➜
-                              </text>
-                            </g>
-                          )}
-                        </g>
-                      )}
-
-                      {/* Mảnh ghép Phải (dùng cho mọi tam giác; với Tam giác vuông & tù là cả tam giác quay 180°) */}
-                      {!(demoMode === 2 && rightPieceSnapped) && (
-                        <g
-                          transform={`translate(${ox + rightPieceOffset.x}, ${oy + rightPieceOffset.y})`}
-                          onMouseDown={(e) => handleTriPiecePointerDown('right', e)}
-                          onTouchStart={(e) => handleTriPiecePointerDown('right', e)}
-                          className={rightPieceSnapped ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'}
-                          filter="url(#shapeShadow)"
-                        >
-                          <polygon
-                            points={config.rightPiecePoints}
-                            fill="#10b981"
-                            fillOpacity={rightPieceSnapped ? "0.26" : "0.45"}
-                            stroke="#059669"
-                            strokeWidth="3"
-                            strokeLinejoin="round"
-                            strokeDasharray={rightPieceSnapped ? "none" : "6 4"}
-                          />
-                          {!rightPieceSnapped && (
-                            <g className="pointer-events-none">
-                              <text
-                                x={demoMode === 2 ? (bw - overhang) / 2 : demoMode === 3 ? bw * 0.65 : (bw + altX) / 2 + 10}
-                                y={-hp * 0.68}
-                                textAnchor="middle"
-                                className="text-[11px] font-black fill-emerald-950"
-                              >
-                                {demoMode === 1 || demoMode === 4 ? 'Mảnh phải' : 'Tam giác 2'}
-                              </text>
-                              <text
-                                x={demoMode === 2 ? (bw - overhang) / 2 : demoMode === 3 ? bw * 0.65 : (bw + altX) / 2 + 10}
-                                y={-hp * 0.54}
-                                textAnchor="middle"
-                                className="text-[10px] font-bold fill-emerald-800"
-                              >
-                                ⬅ Kéo ghép
-                              </text>
-                            </g>
-                          )}
-                        </g>
-                      )}
-                    </>
-                  )}
-
                   {/* Viền nổi bật & Kết luận Hình Chữ Nhật khi ghép hoàn chỉnh */}
                   {isTriangleRectComplete && (
-                    <g transform={`translate(${ox}, ${oy})`} className="pointer-events-none">
+                    <g transform={`translate(${ox1}, ${oy})`} className="pointer-events-none">
                       <rect
                         x="0"
                         y={-hp}
@@ -2145,13 +2690,7 @@ const Shape2DPanel: React.FC = () => {
                         strokeWidth="4"
                         rx="2"
                       />
-                      {/* Nhãn Chiều rộng hình chữ nhật ở cạnh trái */}
-                      <rect x="-86" y={-hp / 2 - 12} width="78" height="24" rx="6" fill="#ecfdf5" stroke="#059669" strokeWidth="1.5" />
-                      <text x="-47" y={-hp / 2 + 4} textAnchor="middle" className="text-[11px] font-black fill-emerald-800 font-mono">
-                        Rộng = h
-                      </text>
 
-                      {/* Banner kết luận phía trên Hình chữ nhật */}
                       <g transform={`translate(${bw / 2}, ${-hp - 18})`}>
                         <rect
                           x="-185"
@@ -3030,11 +3569,13 @@ const Shape2DPanel: React.FC = () => {
                           ? `Đã ghép ${circleSlices} miếng! Hãy kéo mốc lên 16, 32 hoặc 64 phần để thấy giống hình chữ nhật hơn nhé!`
                           : `Tuyệt vời! Ghép ${circleSlices} phần tạo thành hình giống hình chữ nhật dài 3,14 × r, rộng r!`
                   : selectedShape === 'triangle'
-                    ? !isAltitudeDrawn
-                      ? "Em hãy kéo từ đỉnh xuống vuông góc với đáy để kẻ chiều cao h nhé!"
+                    ? !isBothAltsDrawn
+                      ? 'Em hãy kéo từ đỉnh của cả 2 tam giác xuống vuông góc với đáy để kẻ chiều cao h nhé!'
                       : isTriangleRectComplete
-                        ? "Tuyệt vời! Hình chữ nhật có S = a × h gấp đôi tam giác nên S(tam giác) = (a × h) : 2!"
-                        : "Kéo các mảnh ghép vào khung để tạo thành Hình chữ nhật nhé!"
+                        ? 'Tuyệt vời! Hình chữ nhật có S = a × h gấp đôi tam giác nên S(tam giác) = (a × h) : 2!'
+                        : demoMode === 1 || demoMode === 4
+                          ? 'Tam giác 2 đã tách thành 2 mảnh! Hãy kéo, xoay 180° và ghép vào Tam giác 1 thành Hình chữ nhật nhé!'
+                          : 'Hãy kéo, xoay 180° và di chuyển Tam giác 2 ghép vào Tam giác 1 nhé!'
                     : !isTrapAltComplete
                       ? "Em hãy tự kéo từ đỉnh đáy nhỏ xuống vuông góc với đáy lớn để kẻ chiều cao h nhé!"
                       : isTrapExploreComplete
@@ -3190,7 +3731,7 @@ const Shape2DPanel: React.FC = () => {
                     Khám phá từ Hình chữ nhật:
                   </p>
                   <p>
-                    Ghép <strong>2 hình tam giác bằng nhau</strong> thành <strong>Hình chữ nhật</strong> có chiều dài bằng đáy <strong>a</strong>, chiều rộng bằng chiều cao <strong>h</strong>. Vì diện tích hình chữ nhật là <strong>a × h</strong> nên diện tích một hình tam giác là <strong>(a × h) : 2</strong>.
+                    Từ <strong>2 hình tam giác bằng nhau</strong>, kẻ đường cao <strong>h</strong> của cả hai tam giác rồi tách Tam giác 2 thành 2 mảnh, xoay 180° và ghép vào Tam giác 1 để tạo thành <strong>Hình chữ nhật</strong> (dài = <strong>a</strong>, rộng = <strong>h</strong>). Vì diện tích hình chữ nhật là <strong>a × h</strong> nên diện tích một hình tam giác là <strong>(a × h) : 2</strong>.
                   </p>
                 </div>
               )}
